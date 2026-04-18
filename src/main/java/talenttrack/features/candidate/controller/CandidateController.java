@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import talenttrack.features.candidate.service.CandidateService;
 import talenttrack.shared.dto.CandidateRequest;
@@ -30,13 +32,16 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Tag(name = "Candidates", description = "Candidate profile management")
 public class CandidateController {
-
+    private static final Logger logger = LoggerFactory.getLogger(CandidateController.class);
     private final CandidateService candidateService;
 
     @PostMapping
     @Operation(summary = "Create a candidate", description = "Registers a new candidate profile. Requires ADMIN or RECRUITER role.")
     public ResponseEntity<CandidateResponse> create(@Valid @RequestBody CandidateRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(candidateService.create(request));
+        logger.info("[CandidateController] POST /api/candidates - Creating new candidate: {}", request.getEmail());
+        CandidateResponse response = candidateService.create(request);
+        logger.info("[CandidateController] Candidate created successfully - ID: {}, Name: {}", response.getId(), response.getFullName());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
@@ -51,16 +56,21 @@ public class CandidateController {
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "DESC") String direction) {
 
+        logger.debug("[CandidateController] GET /api/candidates - Listing candidates (page: {}, size: {}, filters: name={}, email={}, skill={})", page, size, name, email, skill);
         Sort sort = Sort.by(Sort.Direction.fromString(direction), sortBy);
         Pageable pageable = PageRequest.of(page, size, sort);
-
-        return ResponseEntity.ok(candidateService.getAllPaged(name, email, skill, pageable));
+        PagedResponse<CandidateResponse> response = candidateService.getAllPaged(name, email, skill, pageable);
+        logger.debug("[CandidateController] Retrieved {} candidates", response.getTotalElements());
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get candidate by ID")
     public ResponseEntity<CandidateResponse> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(candidateService.getById(id));
+        logger.debug("[CandidateController] GET /api/candidates/{} - Fetching candidate details", id);
+        CandidateResponse response = candidateService.getById(id);
+        logger.debug("[CandidateController] Candidate retrieved - Name: {}, Email: {}", response.getFullName(), response.getEmail());
+        return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}")

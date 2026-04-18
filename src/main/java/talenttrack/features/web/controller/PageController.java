@@ -14,6 +14,8 @@ import talenttrack.features.interview.service.InterviewService;
 import talenttrack.features.feedback.service.FeedbackService;
 import talenttrack.features.user.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -38,6 +40,7 @@ import java.util.List;
 @Controller
 @RequiredArgsConstructor
 public class PageController {
+    private static final Logger logger = LoggerFactory.getLogger(PageController.class);
 
     private final JobService jobService;
     private final CandidateService candidateService;
@@ -65,11 +68,14 @@ public class PageController {
 
     @PostMapping("/register")
     public String handleRegister(@ModelAttribute("registerRequest") RegisterRequest request, RedirectAttributes ra) {
+        logger.info("[PageController] POST /register - Registration attempt for: {}", request.getEmail());
         try {
             userService.register(request);
+            logger.info("[PageController] Registration successful for: {}", request.getEmail());
             ra.addFlashAttribute("success", "Registration successful! Please login.");
             return "redirect:/login";
         } catch (Exception e) {
+            logger.warn("[PageController] Registration failed for {}: {}", request.getEmail(), e.getMessage());
             ra.addFlashAttribute("error", "Registration failed: " + e.getMessage());
             return "redirect:/register";
         }
@@ -278,23 +284,30 @@ public class PageController {
 
     @PostMapping("/applications/new")
     public String createApplication(@ModelAttribute("applicationRequest") ApplicationRequest request) {
+        logger.info("[PageController] POST /applications/new - Creating application for Job ID: {}, Candidate ID: {}", request.getJobId(), request.getCandidateId());
         applicationService.create(request);
+        logger.info("[PageController] Application created successfully");
         return "redirect:/applications";
     }
 
     @PostMapping("/applications/{id}/status")
     public String updateApplicationStatus(@PathVariable Long id,
                                           @RequestParam ApplicationStatus status) {
+        logger.info("[PageController] POST /applications/{}/status - Updating status to: {}", id, status);
         applicationService.updateStatus(id, status);
+        logger.info("[PageController] Application {} status updated to: {}", id, status);
         return "redirect:/applications";
     }
 
     @PostMapping("/applications/{id}/delete")
     public String deleteApplication(@PathVariable Long id, RedirectAttributes ra) {
+        logger.info("[PageController] POST /applications/{}/delete - Deleting application", id);
         try {
             applicationService.delete(id);
+            logger.info("[PageController] Application {} deleted successfully", id);
             ra.addFlashAttribute("success", "Application deleted successfully.");
         } catch (Exception e) {
+            logger.warn("[PageController] Failed to delete application {}: {}", id, e.getMessage());
             ra.addFlashAttribute("error", "Failed to delete application: " + e.getMessage());
         }
         return "redirect:/applications";

@@ -8,6 +8,8 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +21,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @Tag(name = "Feedback", description = "Post-interview feedback and verdicts")
 public class FeedbackController {
-
+    private static final Logger logger = LoggerFactory.getLogger(FeedbackController.class);
     private final FeedbackService feedbackService;
 
     @PostMapping
@@ -27,13 +29,19 @@ public class FeedbackController {
     public ResponseEntity<FeedbackResponse> create(
             @Valid @RequestBody FeedbackRequest request,
             @Parameter(description = "ID of the user giving feedback") @RequestParam Long userId) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(feedbackService.create(request, userId));
+        logger.info("[FeedbackController] POST /api/feedback - Submitting feedback for Interview ID: {}, Verdict: {}", request.getInterviewId(), request.getVerdict());
+        FeedbackResponse response = feedbackService.create(request, userId);
+        logger.info("[FeedbackController] Feedback submitted successfully - ID: {}, Rating: {}/5", response.getId(), response.getRating());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get feedback by ID")
     public ResponseEntity<FeedbackResponse> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(feedbackService.getById(id));
+        logger.debug("[FeedbackController] GET /api/feedback/{} - Fetching feedback details", id);
+        FeedbackResponse response = feedbackService.getById(id);
+        logger.debug("[FeedbackController] Feedback retrieved - Rating: {}/5, Verdict: {}", response.getRating(), response.getVerdict());
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/interview/{interviewId}")

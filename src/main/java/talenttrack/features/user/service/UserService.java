@@ -8,6 +8,8 @@ import talenttrack.features.user.model.User;
 import talenttrack.shared.model.enums.Role;
 import talenttrack.features.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,12 +20,14 @@ import java.util.List;
 @RequiredArgsConstructor
 @Transactional
 public class UserService {
-
+    private static final Logger logger = LoggerFactory.getLogger(UserService.class);
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
     public UserResponse register(RegisterRequest request) {
+        logger.info("[UserService] Registering new user with email: {}", request.getEmail());
         if (userRepository.existsByEmail(request.getEmail())) {
+            logger.warn("[UserService] Registration failed - Email already registered: {}", request.getEmail());
             throw new DuplicateResourceException("Email already registered: " + request.getEmail());
         }
 
@@ -34,20 +38,31 @@ public class UserService {
                 .role(request.getRole())
                 .build();
 
-        return UserResponse.fromEntity(userRepository.save(user));
+        User savedUser = userRepository.save(user);
+        logger.info("[UserService] User registered successfully - ID: {}, Email: {}, Role: {}", savedUser.getId(), savedUser.getEmail(), savedUser.getRole());
+        return UserResponse.fromEntity(savedUser);
     }
 
     @Transactional(readOnly = true)
     public UserResponse getById(Long id) {
+        logger.debug("[UserService] Fetching user by ID: {}", id);
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("User", "id", id));
+                .orElseThrow(() -> {
+                    logger.warn("[UserService] User not found with ID: {}", id);
+                    return new ResourceNotFoundException("User", "id", id);
+                });
+        logger.debug("[UserService] User found - Email: {}", user.getEmail());
         return UserResponse.fromEntity(user);
     }
 
     @Transactional(readOnly = true)
     public UserResponse getByEmail(String email) {
+        logger.debug("[UserService] Fetching user by email: {}", email);
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User", "email", email));
+                .orElseThrow(() -> {
+                    logger.warn("[UserService] User not found with email: {}", email);
+                    return new ResourceNotFoundException("User", "email", email);
+                });
         return UserResponse.fromEntity(user);
     }
 

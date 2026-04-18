@@ -11,6 +11,8 @@ import talenttrack.features.job.repository.JobRepository;
 import talenttrack.features.job.repository.JobSpecification;
 import talenttrack.features.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -23,13 +25,17 @@ import java.util.List;
 @RequiredArgsConstructor
 @Transactional
 public class JobService {
-
+    private static final Logger logger = LoggerFactory.getLogger(JobService.class);
     private final JobRepository jobRepository;
     private final UserRepository userRepository;
 
     public JobResponse create(JobRequest request, Long recruiterId) {
+        logger.info("[JobService] Creating new job: {} by recruiter ID: {}", request.getTitle(), recruiterId);
         User recruiter = userRepository.findById(recruiterId)
-                .orElseThrow(() -> new ResourceNotFoundException("User", "id", recruiterId));
+                .orElseThrow(() -> {
+                    logger.warn("[JobService] Job creation failed - Recruiter not found: {}", recruiterId);
+                    return new ResourceNotFoundException("User", "id", recruiterId);
+                });
 
         Job job = Job.builder()
                 .title(request.getTitle())
@@ -40,7 +46,9 @@ public class JobService {
                 .postedBy(recruiter)
                 .build();
 
-        return JobResponse.fromEntity(jobRepository.save(job));
+        Job savedJob = jobRepository.save(job);
+        logger.info("[JobService] Job created successfully - ID: {}, Title: {}", savedJob.getId(), savedJob.getTitle());
+        return JobResponse.fromEntity(savedJob);
     }
 
     @Transactional(readOnly = true)

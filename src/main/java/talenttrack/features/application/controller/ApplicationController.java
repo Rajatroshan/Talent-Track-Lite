@@ -8,6 +8,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,19 +21,25 @@ import java.util.List;
 @RequiredArgsConstructor
 @Tag(name = "Applications", description = "Job application tracking and status management")
 public class ApplicationController {
-
+    private static final Logger logger = LoggerFactory.getLogger(ApplicationController.class);
     private final ApplicationService applicationService;
 
     @PostMapping
     @Operation(summary = "Submit an application", description = "Creates a new application linking a candidate to a job. Fails if the job is not OPEN or the candidate already applied.")
     public ResponseEntity<ApplicationResponse> create(@Valid @RequestBody ApplicationRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(applicationService.create(request));
+        logger.info("[ApplicationController] POST /api/applications - New application for Job ID: {}, Candidate ID: {}", request.getJobId(), request.getCandidateId());
+        ApplicationResponse response = applicationService.create(request);
+        logger.info("[ApplicationController] Application created successfully - ID: {}, Status: APPLIED", response.getId());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get application by ID")
     public ResponseEntity<ApplicationResponse> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(applicationService.getById(id));
+        logger.debug("[ApplicationController] GET /api/applications/{} - Fetching application details", id);
+        ApplicationResponse response = applicationService.getById(id);
+        logger.debug("[ApplicationController] Application retrieved - Status: {}", response.getStatus());
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/candidate/{candidateId}")

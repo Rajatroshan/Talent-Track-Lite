@@ -9,6 +9,8 @@ import talenttrack.features.candidate.model.Candidate;
 import talenttrack.features.candidate.repository.CandidateRepository;
 import talenttrack.features.candidate.repository.CandidateSpecification;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -21,11 +23,13 @@ import java.util.List;
 @RequiredArgsConstructor
 @Transactional
 public class CandidateService {
-
+    private static final Logger logger = LoggerFactory.getLogger(CandidateService.class);
     private final CandidateRepository candidateRepository;
 
     public CandidateResponse create(CandidateRequest request) {
+        logger.info("[CandidateService] Creating new candidate with email: {}", request.getEmail());
         if (candidateRepository.existsByEmail(request.getEmail())) {
+            logger.warn("[CandidateService] Candidate creation failed - Email already exists: {}", request.getEmail());
             throw new DuplicateResourceException("Candidate already exists with email: " + request.getEmail());
         }
 
@@ -37,7 +41,9 @@ public class CandidateService {
                 .skills(request.getSkills())
                 .build();
 
-        return CandidateResponse.fromEntity(candidateRepository.save(candidate));
+        Candidate savedCandidate = candidateRepository.save(candidate);
+        logger.info("[CandidateService] Candidate created successfully - ID: {}, Email: {}", savedCandidate.getId(), savedCandidate.getEmail());
+        return CandidateResponse.fromEntity(savedCandidate);
     }
 
     @Transactional(readOnly = true)

@@ -8,6 +8,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,19 +21,25 @@ import java.util.List;
 @RequiredArgsConstructor
 @Tag(name = "Interviews", description = "Interview scheduling and status tracking")
 public class InterviewController {
-
+    private static final Logger logger = LoggerFactory.getLogger(InterviewController.class);
     private final InterviewService interviewService;
 
     @PostMapping
     @Operation(summary = "Schedule an interview", description = "Schedules a new interview for an application. Requires ADMIN or RECRUITER role.")
     public ResponseEntity<InterviewResponse> schedule(@Valid @RequestBody InterviewRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(interviewService.schedule(request));
+        logger.info("[InterviewController] POST /api/interviews - Scheduling interview for Application ID: {}, Interviewer: {}", request.getApplicationId(), request.getInterviewerId());
+        InterviewResponse response = interviewService.schedule(request);
+        logger.info("[InterviewController] Interview scheduled successfully - ID: {}, Round: {}, Status: SCHEDULED", response.getId(), response.getRound());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get interview by ID")
     public ResponseEntity<InterviewResponse> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(interviewService.getById(id));
+        logger.debug("[InterviewController] GET /api/interviews/{} - Fetching interview details", id);
+        InterviewResponse response = interviewService.getById(id);
+        logger.debug("[InterviewController] Interview retrieved - Status: {}, Round: {}", response.getStatus(), response.getRound());
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/application/{applicationId}")

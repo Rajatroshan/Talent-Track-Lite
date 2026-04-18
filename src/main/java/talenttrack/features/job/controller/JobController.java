@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import talenttrack.features.job.service.JobService;
 import talenttrack.shared.dto.JobRequest;
@@ -30,7 +32,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Tag(name = "Jobs", description = "Job posting and management")
 public class JobController {
-
+    private static final Logger logger = LoggerFactory.getLogger(JobController.class);
     private final JobService jobService;
 
     @PostMapping
@@ -38,7 +40,10 @@ public class JobController {
     public ResponseEntity<JobResponse> create(
             @Valid @RequestBody JobRequest request,
             @Parameter(description = "ID of the recruiter posting this job") @RequestParam Long recruiterId) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(jobService.create(request, recruiterId));
+        logger.info("[JobController] POST /api/jobs - Creating new job: {} for recruiter {}", request.getTitle(), recruiterId);
+        JobResponse response = jobService.create(request, recruiterId);
+        logger.info("[JobController] Job created successfully - ID: {}, Title: {}", response.getId(), response.getTitle());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
@@ -64,7 +69,10 @@ public class JobController {
     @GetMapping("/{id}")
     @Operation(summary = "Get job by ID")
     public ResponseEntity<JobResponse> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(jobService.getById(id));
+        logger.debug("[JobController] GET /api/jobs/{} - Fetching job details", id);
+        JobResponse response = jobService.getById(id);
+        logger.debug("[JobController] Job retrieved - Title: {}", response.getTitle());
+        return ResponseEntity.ok(response);
     }
 
     @PatchMapping("/{id}/status")

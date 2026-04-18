@@ -13,8 +13,10 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     open-in-view: false
+    properties:
+      hibernate.format_sql: false
 
 # ── JWT Configuration ───────────────────────────────────
 app:
@@ -29,4 +31,19 @@ server:
 # ── Logging (suppress intentional Spring Security warning) ──
 logging:
   level:
+    root: INFO
+    talenttrack: INFO
+    talenttrack.features: DEBUG
+    talenttrack.shared.exception: WARN
+    org.springframework.security: WARN
+    org.springframework.web: WARN
+    org.hibernate.SQL: WARN
+    org.hibernate.type.descriptor.sql.BasicBinder: WARN
     org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer: ERROR
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%-5level] [%15thread] %-40logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%-5level] [%15thread] %-40logger{36} - %msg%n"
+  file:
+    name: logs/talenttrack.log
+    max-size: 10MB
+    max-history: 30
