@@ -1,10 +1,17 @@
-HELP.md
+# Maven
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+HELP.md
 
-### STS ###
+# IDE - IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# IDE - STS
 .apt_generated
 .classpath
 .factorypath
@@ -13,13 +20,7 @@ target/
 .springBeans
 .sts4-cache
 
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-
-### NetBeans ###
+# IDE - NetBeans
 /nbproject/private/
 /nbbuild/
 /dist/
@@ -29,5 +30,35 @@ build/
 !**/src/main/**/build/
 !**/src/test/**/build/
 
-### VS Code ###
+# IDE - VS Code
 .vscode/
+
+# Compiled Java
+*.class
+*.jar
+*.war
+
+# Logs
+*.log
+
+# Node
+node_modules/
+dist/
+
+# Python
+*.py[cod]
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Unit tests
+TEST*.xml
+
+# Media files
+*.mp4
+*.tiff
+*.avi
+*.flv
+*.mov
+*.wmv
