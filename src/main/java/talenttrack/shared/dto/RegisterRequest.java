@@ -1,6 +1,5 @@
 package talenttrack.shared.dto;
 
-import talenttrack.shared.model.enums.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -20,5 +19,5 @@ public class RegisterRequest {
     private String password;
 
     @NotNull(message = "Role is required")
-    private Role role;
+    private String role; // e.g., "ADMIN", "RECRUITER", "INTERVIEWER"
 }

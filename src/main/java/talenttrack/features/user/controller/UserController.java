@@ -11,8 +11,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import talenttrack.features.user.service.UserService;
+import talenttrack.features.auth.repository.AppRoleRepository;
 import talenttrack.shared.dto.UserResponse;
-import talenttrack.shared.model.enums.Role;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 public class UserController {
     private static final Logger logger = LoggerFactory.getLogger(UserController.class);
     private final UserService userService;
+    private final AppRoleRepository appRoleRepository;
 
     @GetMapping
     @Operation(summary = "List all users", description = "Returns all registered users across all roles")
@@ -45,7 +46,9 @@ public class UserController {
 
     @GetMapping("/role/{role}")
     @Operation(summary = "List users by role", description = "Filter users by ADMIN, RECRUITER, or INTERVIEWER")
-    public ResponseEntity<List<UserResponse>> getByRole(@PathVariable Role role) {
-        return ResponseEntity.ok(userService.getUsersByRole(role));
+    public ResponseEntity<List<UserResponse>> getByRole(@PathVariable String role) {
+        var appRole = appRoleRepository.findByName(role)
+                .orElseThrow(() -> new IllegalArgumentException("Role not found: " + role));
+        return ResponseEntity.ok(userService.getUsersByRole(appRole));
     }
 }

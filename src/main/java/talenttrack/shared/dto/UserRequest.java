@@ -4,7 +4,6 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import talenttrack.shared.model.enums.Role;
 
 @Data
 @NoArgsConstructor
@@ -20,5 +19,5 @@ public class UserRequest {
     @NotBlank(message = "Password is required")
     private String password;
 
-    private Role role;
+    private String role; // e.g., "ADMIN", "RECRUITER", "INTERVIEWER"
 }

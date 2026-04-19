@@ -1,6 +1,6 @@
 package talenttrack.features.user.model;
 
-import talenttrack.shared.model.enums.Role;
+import talenttrack.features.auth.model.AppRole;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
@@ -35,9 +35,9 @@ public class User {
     @JsonIgnore
     private String password;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Role role;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "role_id", nullable = false)
+    private AppRole role;
 
     @Column(nullable = false)
     @Builder.Default

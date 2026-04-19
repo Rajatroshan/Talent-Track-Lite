@@ -50,7 +50,7 @@ public class AuthService {
                 new org.springframework.security.core.userdetails.User(
                         user.getEmail(),
                         user.getPassword(),
-                        List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()))
+                        List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().getName()))
                 );
 
         String token = jwtService.generateToken(userDetails);
@@ -61,7 +61,7 @@ public class AuthService {
                 user.getId(),
                 user.getFullName(),
                 user.getEmail(),
-                user.getRole().name()
+                user.getRole().getName()
         );
     }
 }

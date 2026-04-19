@@ -1,20 +1,22 @@
 package talenttrack.features.user.service;
 
-import talenttrack.shared.dto.RegisterRequest;
-import talenttrack.shared.dto.UserResponse;
-import talenttrack.shared.exception.DuplicateResourceException;
-import talenttrack.shared.exception.ResourceNotFoundException;
-import talenttrack.features.user.model.User;
-import talenttrack.shared.model.enums.Role;
-import talenttrack.features.user.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import lombok.RequiredArgsConstructor;
+import talenttrack.features.auth.model.AppRole;
+import talenttrack.features.auth.repository.AppRoleRepository;
+import talenttrack.features.user.model.User;
+import talenttrack.features.user.repository.UserRepository;
+import talenttrack.shared.dto.RegisterRequest;
+import talenttrack.shared.dto.UserResponse;
+import talenttrack.shared.exception.DuplicateResourceException;
+import talenttrack.shared.exception.ResourceNotFoundException;
 
 @Service
 @RequiredArgsConstructor
@@ -22,6 +24,7 @@ import java.util.List;
 public class UserService {
     private static final Logger logger = LoggerFactory.getLogger(UserService.class);
     private final UserRepository userRepository;
+    private final AppRoleRepository appRoleRepository;
     private final PasswordEncoder passwordEncoder;
 
     public UserResponse register(RegisterRequest request) {
@@ -31,15 +34,18 @@ public class UserService {
             throw new DuplicateResourceException("Email already registered: " + request.getEmail());
         }
 
+        AppRole role = appRoleRepository.findByName(request.getRole())
+                .orElseThrow(() -> new ResourceNotFoundException("Role", "name", request.getRole()));
+
         User user = User.builder()
                 .fullName(request.getFullName())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .role(request.getRole())
+                .role(role)
                 .build();
 
         User savedUser = userRepository.save(user);
-        logger.info("[UserService] User registered successfully - ID: {}, Email: {}, Role: {}", savedUser.getId(), savedUser.getEmail(), savedUser.getRole());
+        logger.info("[UserService] User registered successfully - ID: {}, Email: {}, Role: {}", savedUser.getId(), savedUser.getEmail(), savedUser.getRole().getName());
         return UserResponse.fromEntity(savedUser);
     }
 
@@ -67,7 +73,7 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public List<UserResponse> getAllByRole(Role role) {
+    public List<UserResponse> getAllByRole(AppRole role) {
         return userRepository.findByRole(role).stream()
                 .map(UserResponse::fromEntity)
                 .toList();
@@ -82,7 +88,7 @@ public class UserService {
 
 
     @Transactional(readOnly = true)
-    public List<UserResponse> getUsersByRole(Role role) {
+    public List<UserResponse> getUsersByRole(AppRole role) {
         return userRepository.findByRole(role).stream()
                 .filter(User::isActive)
                 .map(UserResponse::fromEntity)
@@ -94,11 +100,14 @@ public class UserService {
             throw new DuplicateResourceException("User with email " + request.getEmail() + " already exists");
         }
 
+        AppRole role = appRoleRepository.findByName(request.getRole())
+                .orElseThrow(() -> new ResourceNotFoundException("Role", "name", request.getRole()));
+
         User user = User.builder()
                 .fullName(request.getFullName())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .role(request.getRole())
+                .role(role)
                 .active(true)
                 .build();
 
@@ -109,9 +118,9 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
-        if (user.getRole() == Role.ADMIN && user.isActive()) {
-            long activeAdmins = userRepository.findByRole(Role.ADMIN).stream()
-                   .filter(User::isActive).count();
+        if ("ADMIN".equals(user.getRole().getName()) && user.isActive()) {
+            long activeAdmins = userRepository.findAll().stream()
+                   .filter(u -> "ADMIN".equals(u.getRole().getName()) && u.isActive()).count();
             if (activeAdmins <= 1) {
                 throw new IllegalStateException("Cannot deactivate the last active Admin.");
             }
@@ -126,8 +135,9 @@ public class UserService {
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
         // Prevent deleting the last admin
-        if (user.getRole() == Role.ADMIN) {
-            long adminCount = userRepository.findByRole(Role.ADMIN).size();
+        if ("ADMIN".equals(user.getRole().getName())) {
+            long adminCount = userRepository.findAll().stream()
+                    .filter(u -> "ADMIN".equals(u.getRole().getName())).count();
             if (adminCount <= 1) {
                 throw new IllegalStateException("Cannot delete the last Admin user.");
             }

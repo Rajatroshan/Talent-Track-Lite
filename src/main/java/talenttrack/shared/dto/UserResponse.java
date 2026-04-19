@@ -1,7 +1,6 @@
 package talenttrack.shared.dto;
 
 import talenttrack.features.user.model.User;
-import talenttrack.shared.model.enums.Role;
 import lombok.Builder;
 import lombok.Data;
 
@@ -14,7 +13,7 @@ public class UserResponse {
     private Long id;
     private String fullName;
     private String email;
-    private Role role;
+    private String role;
     private boolean active;
     private int jobCount;
     private int interviewCount;
@@ -34,7 +33,7 @@ public class UserResponse {
                 .id(user.getId())
                 .fullName(user.getFullName())
                 .email(user.getEmail())
-                .role(user.getRole())
+                .role(user.getRole() != null ? user.getRole().getName() : "")
                 .active(user.isActive())
                 .jobCount(jobs)
                 .interviewCount(interviews)

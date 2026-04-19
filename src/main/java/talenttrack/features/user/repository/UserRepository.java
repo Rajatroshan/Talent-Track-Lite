@@ -1,7 +1,7 @@
 package talenttrack.features.user.repository;
 
 import talenttrack.features.user.model.User;
-import talenttrack.shared.model.enums.Role;
+import talenttrack.features.auth.model.AppRole;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -15,5 +15,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmail(String email);
 
-    List<User> findByRole(Role role);
+    List<User> findByRole(AppRole role);
 }

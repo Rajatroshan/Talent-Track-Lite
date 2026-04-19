@@ -5,8 +5,8 @@ import talenttrack.shared.model.enums.ApplicationStatus;
 import talenttrack.shared.model.enums.FeedbackVerdict;
 import talenttrack.shared.model.enums.InterviewStatus;
 import talenttrack.shared.model.enums.JobStatus;
-import talenttrack.shared.model.enums.Role;
 import talenttrack.features.user.repository.UserRepository;
+import talenttrack.features.auth.repository.AppRoleRepository;
 import talenttrack.features.job.service.JobService;
 import talenttrack.features.candidate.service.CandidateService;
 import talenttrack.features.application.service.ApplicationService;
@@ -49,6 +49,7 @@ public class PageController {
     private final FeedbackService feedbackService;
     private final UserService userService;
     private final UserRepository userRepository;
+    private final AppRoleRepository appRoleRepository;
 
     // ══════════════════════════════════════════════════════════
     //  LOGIN
@@ -62,7 +63,7 @@ public class PageController {
     @GetMapping("/register")
     public String registerPage(Model model) {
         model.addAttribute("registerRequest", new RegisterRequest());
-        model.addAttribute("roles", Role.values());
+        model.addAttribute("roles", appRoleRepository.findAll());
         return "pages/register";
     }
 
@@ -349,7 +350,9 @@ public class PageController {
         setupLayout(model, auth, "Schedule Interview — TalentTrack Lite", "pages/interviews-new :: content");
         model.addAttribute("interviewRequest", new InterviewRequest());
         model.addAttribute("applications", applicationService.getAll());
-        model.addAttribute("interviewers", userService.getUsersByRole(Role.INTERVIEWER));
+        var interviewerRole = appRoleRepository.findByName("INTERVIEWER")
+                .orElseThrow(() -> new IllegalArgumentException("INTERVIEWER role not found"));
+        model.addAttribute("interviewers", userService.getUsersByRole(interviewerRole));
         return "layouts/main";
     }
 

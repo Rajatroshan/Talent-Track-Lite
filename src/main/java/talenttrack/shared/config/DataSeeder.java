@@ -1,26 +1,35 @@
 package talenttrack.shared.config;
 
-import talenttrack.features.user.model.User;
-import talenttrack.features.job.model.Job;
-import talenttrack.features.candidate.model.Candidate;
-import talenttrack.features.application.model.Application;
-import talenttrack.features.interview.model.Interview;
-import talenttrack.features.feedback.model.Feedback;
-import talenttrack.shared.model.enums.*;
-import talenttrack.features.user.repository.UserRepository;
-import talenttrack.features.job.repository.JobRepository;
-import talenttrack.features.candidate.repository.CandidateRepository;
-import talenttrack.features.application.repository.ApplicationRepository;
-import talenttrack.features.interview.repository.InterviewRepository;
-import talenttrack.features.feedback.repository.FeedbackRepository;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import java.time.LocalDateTime;
+
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import talenttrack.features.application.model.Application;
+import talenttrack.features.application.repository.ApplicationRepository;
+import talenttrack.features.auth.model.AppRole;
+import talenttrack.features.auth.repository.AppRoleRepository;
+import talenttrack.features.candidate.model.Candidate;
+import talenttrack.features.candidate.repository.CandidateRepository;
+import talenttrack.features.feedback.model.Feedback;
+import talenttrack.features.feedback.repository.FeedbackRepository;
+import talenttrack.features.interview.model.Interview;
+import talenttrack.features.interview.repository.InterviewRepository;
+import talenttrack.features.job.model.Job;
+import talenttrack.features.job.repository.JobRepository;
+import talenttrack.features.user.model.User;
+import talenttrack.features.user.repository.UserRepository;
+import talenttrack.shared.model.enums.ApplicationStatus;
+import talenttrack.shared.model.enums.FeedbackVerdict;
+import talenttrack.shared.model.enums.InterviewStatus;
+import talenttrack.shared.model.enums.JobStatus;
 
 /**
  * Seeds dummy data on startup for frontend development.
@@ -29,6 +38,7 @@ import java.time.LocalDateTime;
 @Component
 @RequiredArgsConstructor
 @Slf4j
+@Order(2)
 public class DataSeeder implements CommandLineRunner {
 
     private final UserRepository userRepository;
@@ -37,51 +47,63 @@ public class DataSeeder implements CommandLineRunner {
     private final ApplicationRepository applicationRepository;
     private final InterviewRepository interviewRepository;
     private final FeedbackRepository feedbackRepository;
+    private final AppRoleRepository appRoleRepository;
     private final PasswordEncoder passwordEncoder;
+    
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @Override
     @Transactional
     public void run(String... args) {
-        if (userRepository.count() > 0) {
-            log.info("Database already seeded — performing active fix for existing users.");
-            userRepository.findAll().forEach(u -> {
-                if (!u.isActive()) {
-                    u.setActive(true);
-                    userRepository.save(u);
-                }
-            });
+        try {
+            if (userRepository.count() > 0) {
+                log.info("Database already seeded.");
+                return;
+            }
+        } catch (Exception e) {
+            log.info("Skipping data seeding due to data integrity issues. Roles and permissions are pre-initialized.");
             return;
         }
 
         log.info("Seeding dummy data...");
+
+        // ── Load Roles from Database ────────────────────────
+        // Wait for RolePermissionInitializer to complete first
+        AppRole adminRole = appRoleRepository.findByName("ADMIN")
+                .orElseThrow(() -> new RuntimeException("ADMIN role not found. Ensure RolePermissionInitializer ran first."));
+        AppRole recruiterRole = appRoleRepository.findByName("RECRUITER")
+                .orElseThrow(() -> new RuntimeException("RECRUITER role not found. Ensure RolePermissionInitializer ran first."));
+        AppRole interviewerRole = appRoleRepository.findByName("INTERVIEWER")
+                .orElseThrow(() -> new RuntimeException("INTERVIEWER role not found. Ensure RolePermissionInitializer ran first."));
 
         // ── Users ───────────────────────────────────────────
         User admin = userRepository.save(User.builder()
                 .fullName("Admin User")
                 .email("admin@talenttrack.com")
                 .password(passwordEncoder.encode("1234"))
-                .role(Role.ADMIN)
+                .role(adminRole)
                 .build());
 
         User recruiter = userRepository.save(User.builder()
                 .fullName("Sarah Johnson")
                 .email("recruiter@talenttrack.com")
                 .password(passwordEncoder.encode("1234"))
-                .role(Role.RECRUITER)
+                .role(recruiterRole)
                 .build());
 
         User interviewer1 = userRepository.save(User.builder()
                 .fullName("David Park")
                 .email("interviewer@talenttrack.com")
                 .password(passwordEncoder.encode("1234"))
-                .role(Role.INTERVIEWER)
+                .role(interviewerRole)
                 .build());
 
         User interviewer2 = userRepository.save(User.builder()
                 .fullName("Jessica Williams")
                 .email("jessica@talenttrack.com")
                 .password(passwordEncoder.encode("1234"))
-                .role(Role.INTERVIEWER)
+                .role(interviewerRole)
                 .build());
 
         // ── Jobs ────────────────────────────────────────────
