@@ -1,19 +1,9 @@
 package talenttrack.features.web.controller;
 
-import talenttrack.shared.dto.*;
-import talenttrack.shared.model.enums.ApplicationStatus;
-import talenttrack.shared.model.enums.FeedbackVerdict;
-import talenttrack.shared.model.enums.InterviewStatus;
-import talenttrack.shared.model.enums.JobStatus;
-import talenttrack.features.user.repository.UserRepository;
-import talenttrack.features.auth.repository.AppRoleRepository;
-import talenttrack.features.job.service.JobService;
-import talenttrack.features.candidate.service.CandidateService;
-import talenttrack.features.application.service.ApplicationService;
-import talenttrack.features.interview.service.InterviewService;
-import talenttrack.features.feedback.service.FeedbackService;
-import talenttrack.features.user.service.UserService;
-import lombok.RequiredArgsConstructor;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
@@ -24,15 +14,38 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
+import lombok.RequiredArgsConstructor;
+import talenttrack.features.application.service.ApplicationService;
+import talenttrack.features.auth.repository.AppRoleRepository;
+import talenttrack.features.candidate.service.CandidateService;
+import talenttrack.features.feedback.service.FeedbackService;
+import talenttrack.features.interview.service.InterviewService;
+import talenttrack.features.job.service.JobService;
+import talenttrack.features.user.repository.UserRepository;
+import talenttrack.features.user.service.UserService;
+import talenttrack.shared.dto.ApplicationRequest;
+import talenttrack.shared.dto.ApplicationResponse;
+import talenttrack.shared.dto.CandidateRequest;
+import talenttrack.shared.dto.CandidateResponse;
+import talenttrack.shared.dto.FeedbackRequest;
+import talenttrack.shared.dto.FeedbackResponse;
+import talenttrack.shared.dto.InterviewRequest;
+import talenttrack.shared.dto.InterviewResponse;
+import talenttrack.shared.dto.JobRequest;
+import talenttrack.shared.dto.JobResponse;
+import talenttrack.shared.dto.PagedResponse;
+import talenttrack.shared.dto.RegisterRequest;
+import talenttrack.shared.dto.UserRequest;
+import talenttrack.shared.model.enums.ApplicationStatus;
+import talenttrack.shared.model.enums.FeedbackVerdict;
+import talenttrack.shared.model.enums.InterviewStatus;
+import talenttrack.shared.model.enums.JobStatus;
 
 /**
  * Serves all Thymeleaf views with real backend data.

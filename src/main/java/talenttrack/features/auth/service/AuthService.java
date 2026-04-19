@@ -1,22 +1,22 @@
 package talenttrack.features.auth.service;
 
-import talenttrack.shared.config.JwtService;
-import talenttrack.shared.dto.LoginRequest;
-import talenttrack.shared.dto.LoginResponse;
-import talenttrack.features.user.model.User;
-import talenttrack.features.user.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import lombok.RequiredArgsConstructor;
+import talenttrack.features.user.model.User;
+import talenttrack.features.user.repository.UserRepository;
+import talenttrack.shared.config.JwtService;
+import talenttrack.shared.dto.LoginRequest;
+import talenttrack.shared.dto.LoginResponse;
 
 @Service
 @RequiredArgsConstructor
