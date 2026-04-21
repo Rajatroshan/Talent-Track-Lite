@@ -18,8 +18,8 @@ public class TalenttrackerApplication {
 		SpringApplication.run(TalenttrackerApplication.class, args);
 		logger.info("✓ ═══════════════════════════════════════════════════════════");
 		logger.info("✓ TalentTrack Application Started Successfully!");
-		logger.info("✓ Server running on http://localhost:8081");
-		logger.info("✓ Swagger UI: http://localhost:8081/swagger-ui.html");
+		logger.info("✓ Server running on http://localhost:8080");
+		logger.info("✓ Swagger UI: http://localhost:8080/swagger-ui.html");
 		logger.info("✓ ═══════════════════════════════════════════════════════════");
 	}
 
