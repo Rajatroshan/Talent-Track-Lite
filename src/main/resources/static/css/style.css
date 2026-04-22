@@ -771,11 +771,17 @@ h6 { font-size: 14px; }
     font-size: 14px;
     cursor: pointer;
     transition: var(--transition-fast);
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    background: transparent;
+    border: 1px solid rgba(91, 33, 182, 0.2);
 }
 
 .btn-view:hover {
     color: var(--primary-dark);
-    text-decoration: underline;
+    background: var(--primary-50);
+    border-color: rgba(91, 33, 182, 0.4);
 }
 
 .btn-delete {
