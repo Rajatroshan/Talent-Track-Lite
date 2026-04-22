@@ -114,6 +114,23 @@ public class UserService {
         return UserResponse.fromEntity(userRepository.save(user));
     }
 
+    public UserResponse update(Long userId, talenttrack.shared.dto.UserRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
+
+        user.setFullName(request.getFullName());
+        user.setEmail(request.getEmail());
+        if (request.getPassword() != null && !request.getPassword().isEmpty()) {
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
+
+        AppRole role = appRoleRepository.findByName(request.getRole())
+                .orElseThrow(() -> new ResourceNotFoundException("Role", "name", request.getRole()));
+        user.setRole(role);
+
+        return UserResponse.fromEntity(userRepository.save(user));
+    }
+
     public void toggleUserStatus(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));

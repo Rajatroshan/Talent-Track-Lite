@@ -1,16 +1,7 @@
 package talenttrack.features.job.service;
 
-import talenttrack.shared.dto.JobRequest;
-import talenttrack.shared.dto.JobResponse;
-import talenttrack.shared.dto.PagedResponse;
-import talenttrack.shared.exception.ResourceNotFoundException;
-import talenttrack.features.job.model.Job;
-import talenttrack.features.user.model.User;
-import talenttrack.shared.model.enums.JobStatus;
-import talenttrack.features.job.repository.JobRepository;
-import talenttrack.features.job.repository.JobSpecification;
-import talenttrack.features.user.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -19,7 +10,17 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import lombok.RequiredArgsConstructor;
+import talenttrack.features.job.model.Job;
+import talenttrack.features.job.repository.JobRepository;
+import talenttrack.features.job.repository.JobSpecification;
+import talenttrack.features.user.model.User;
+import talenttrack.features.user.repository.UserRepository;
+import talenttrack.shared.dto.JobRequest;
+import talenttrack.shared.dto.JobResponse;
+import talenttrack.shared.dto.PagedResponse;
+import talenttrack.shared.exception.ResourceNotFoundException;
+import talenttrack.shared.model.enums.JobStatus;
 
 @Service
 @RequiredArgsConstructor
@@ -103,6 +104,18 @@ public class JobService {
         return jobRepository.findByTitleContainingIgnoreCase(keyword).stream()
                 .map(JobResponse::fromEntity)
                 .toList();
+    }
+
+    public JobResponse update(Long id, JobRequest request) {
+        Job job = jobRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Job", "id", id));
+
+        job.setTitle(request.getTitle());
+        job.setDescription(request.getDescription());
+        job.setLocation(request.getLocation());
+        job.setDepartment(request.getDepartment());
+
+        return JobResponse.fromEntity(jobRepository.save(job));
     }
 
     public JobResponse updateStatus(Long jobId, JobStatus status) {

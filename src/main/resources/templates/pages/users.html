@@ -48,6 +48,9 @@
                     <td th:text="${user.interviewCount}">0</td>
                     <td sec:authorize="hasRole('ADMIN')">
                         <div class="d-flex gap-2">
+                            <a th:href="@{/users/{id}/edit(id=${user.id})}" class="btn btn-sm btn-outline-primary" title="Edit User">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
                             <form th:action="@{/users/{id}/toggle(id=${user.id})}" method="post" class="d-inline">
                                 <button type="submit" class="btn btn-sm" th:classappend="${user.active} ? 'btn-outline-danger' : 'btn-outline-success'">
                                     <i class="bi" th:classappend="${user.active} ? 'bi-lock-fill' : 'bi-unlock-fill'"></i>

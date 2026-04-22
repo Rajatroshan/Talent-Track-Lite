@@ -1,20 +1,21 @@
 package talenttrack.features.feedback.service;
 
-import talenttrack.shared.dto.FeedbackRequest;
-import talenttrack.shared.dto.FeedbackResponse;
-import talenttrack.shared.exception.ResourceNotFoundException;
-import talenttrack.features.feedback.model.Feedback;
-import talenttrack.features.interview.model.Interview;
-import talenttrack.features.user.model.User;
-import talenttrack.shared.model.enums.InterviewStatus;
-import talenttrack.features.feedback.repository.FeedbackRepository;
-import talenttrack.features.interview.repository.InterviewRepository;
-import talenttrack.features.user.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import lombok.RequiredArgsConstructor;
+import talenttrack.features.feedback.model.Feedback;
+import talenttrack.features.feedback.repository.FeedbackRepository;
+import talenttrack.features.interview.model.Interview;
+import talenttrack.features.interview.repository.InterviewRepository;
+import talenttrack.features.user.model.User;
+import talenttrack.features.user.repository.UserRepository;
+import talenttrack.shared.dto.FeedbackRequest;
+import talenttrack.shared.dto.FeedbackResponse;
+import talenttrack.shared.exception.ResourceNotFoundException;
+import talenttrack.shared.model.enums.InterviewStatus;
 
 @Service
 @RequiredArgsConstructor
@@ -88,6 +89,17 @@ public class FeedbackService {
         return feedbackRepository.findByGivenById(userId).stream()
                 .map(FeedbackResponse::fromEntity)
                 .toList();
+    }
+
+    public FeedbackResponse update(Long id, FeedbackRequest request) {
+        Feedback feedback = feedbackRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Feedback", "id", id));
+
+        feedback.setRating(request.getRating());
+        feedback.setVerdict(request.getVerdict());
+        feedback.setComments(request.getComments());
+
+        return FeedbackResponse.fromEntity(feedbackRepository.save(feedback));
     }
 
     public void delete(Long id) {

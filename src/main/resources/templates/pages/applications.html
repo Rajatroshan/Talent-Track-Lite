@@ -79,6 +79,7 @@
                     <td>
                         <div class="d-flex gap-2">
                             <a th:href="@{/applications/{id}(id=${app.id})}" class="btn-view">View</a>
+                            <a th:href="@{/applications/{id}/edit(id=${app.id})}" class="btn-view" sec:authorize="hasAnyRole('ADMIN','RECRUITER')"><i class="bi bi-pencil"></i> Edit</a>
                             <form th:action="@{/applications/{id}/delete(id=${app.id})}" method="post" 
                                   class="d-inline" sec:authorize="hasAnyRole('ADMIN','RECRUITER')"
                                   onsubmit="return confirm('Delete this application permanently?')">

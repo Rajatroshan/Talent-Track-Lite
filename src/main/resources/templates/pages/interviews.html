@@ -81,6 +81,7 @@
                     <td>
                         <div class="d-flex gap-2">
                             <a th:href="@{/interviews/{id}(id=${interview.id})}" class="btn-view">View</a>
+                            <a th:href="@{/interviews/{id}/edit(id=${interview.id})}" class="btn-view" sec:authorize="hasAnyRole('ADMIN','RECRUITER')"><i class="bi bi-pencil"></i> Edit</a>
                             <form th:action="@{/interviews/{id}/delete(id=${interview.id})}" method="post" 
                                   class="d-inline" sec:authorize="hasAnyRole('ADMIN','RECRUITER')"
                                   onsubmit="return confirm('Cancel and delete this interview?')">

@@ -15,9 +15,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import lombok.RequiredArgsConstructor;
+import talenttrack.features.auth.repository.AppRoleRepository;
 import talenttrack.features.user.repository.UserRepository;
 import talenttrack.features.user.service.UserService;
 import talenttrack.shared.dto.UserRequest;
+import talenttrack.shared.dto.UserResponse;
 
 /**
  * Web Controller for User Management (ADMIN only)
@@ -31,6 +33,7 @@ public class UserWebController {
 
     private final UserService userService;
     private final UserRepository userRepository;
+    private final AppRoleRepository roleRepository;
 
     // ══════════════════════════════════════════════════════════
     //  USERS - LIST & MANAGE (ADMIN ONLY)
@@ -58,6 +61,37 @@ public class UserWebController {
         userService.createUser(request);
         logger.info("[UserWebController] User created successfully");
         return "redirect:/users";
+    }
+
+    @GetMapping("/{id}/edit")
+    public String editUserForm(@PathVariable Long id, Model model, Authentication auth) {
+        logger.info("[UserWebController] GET /users/{}/edit - Loading edit form", id);
+        UserResponse user = userService.getById(id);
+        setupLayout(model, auth, "Edit User — TalentTrack Lite", "pages/users-edit :: content");
+        
+        UserRequest userRequest = new UserRequest();
+        userRequest.setFullName(user.getFullName());
+        userRequest.setEmail(user.getEmail());
+        userRequest.setRole(user.getRole());
+        
+        model.addAttribute("userRequest", userRequest);
+        model.addAttribute("userId", id);
+        model.addAttribute("roles", roleRepository.findAll());
+        return "layouts/main";
+    }
+
+    @PostMapping("/{id}/edit")
+    public String updateUser(@PathVariable Long id, @ModelAttribute("userRequest") UserRequest request, RedirectAttributes ra) {
+        logger.info("[UserWebController] POST /users/{}/edit - Updating user", id);
+        try {
+            userService.update(id, request);
+            logger.info("[UserWebController] User {} updated successfully", id);
+            ra.addFlashAttribute("success", "User updated successfully.");
+        } catch (Exception e) {
+            logger.warn("[UserWebController] Failed to update user {}: {}", id, e.getMessage());
+            ra.addFlashAttribute("error", "Failed to update user: " + e.getMessage());
+        }
+        return "redirect:/users/" + id;
     }
 
     @PostMapping("/{id}/toggle")

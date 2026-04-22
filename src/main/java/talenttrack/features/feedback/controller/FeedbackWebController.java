@@ -97,6 +97,32 @@ public class FeedbackWebController {
         return "redirect:/feedback";
     }
 
+    @GetMapping("/{id}/edit")
+    public String editFeedbackForm(@PathVariable Long id, Model model, Authentication auth) {
+        logger.info("[FeedbackWebController] GET /feedback/{}/edit - Loading edit form", id);
+        FeedbackResponse feedback = feedbackService.getById(id);
+        setupLayout(model, auth, "Edit Feedback — TalentTrack Lite", "pages/feedback-edit :: content");
+        
+        FeedbackRequest feedbackRequest = new FeedbackRequest();
+        feedbackRequest.setInterviewId(feedback.getInterviewId());
+        feedbackRequest.setRating(feedback.getRating());
+        feedbackRequest.setVerdict(feedback.getVerdict());
+        feedbackRequest.setComments(feedback.getComments());
+        
+        model.addAttribute("feedbackRequest", feedbackRequest);
+        model.addAttribute("feedbackId", id);
+        model.addAttribute("interviews", interviewService.getAll());
+        return "layouts/main";
+    }
+
+    @PostMapping("/{id}/edit")
+    public String updateFeedback(@PathVariable Long id, @ModelAttribute("feedbackRequest") FeedbackRequest request) {
+        logger.info("[FeedbackWebController] POST /feedback/{}/edit - Updating feedback", id);
+        feedbackService.update(id, request);
+        logger.info("[FeedbackWebController] Feedback {} updated successfully", id);
+        return "redirect:/feedback/" + id;
+    }
+
     @PostMapping("/{id}/delete")
     public String deleteFeedback(@PathVariable Long id, RedirectAttributes ra) {
         logger.info("[FeedbackWebController] POST /feedback/{}/delete - Deleting feedback", id);

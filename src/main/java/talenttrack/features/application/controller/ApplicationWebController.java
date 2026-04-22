@@ -78,6 +78,31 @@ public class ApplicationWebController {
         return "redirect:/applications";
     }
 
+    @GetMapping("/{id}/edit")
+    public String editApplicationForm(@PathVariable Long id, Model model, Authentication auth) {
+        logger.info("[ApplicationWebController] GET /applications/{}/edit - Loading edit form", id);
+        ApplicationResponse application = applicationService.getById(id);
+        setupLayout(model, auth, "Edit Application — TalentTrack Lite", "pages/applications-edit :: content");
+        
+        ApplicationRequest applicationRequest = new ApplicationRequest();
+        applicationRequest.setJobId(application.getJobId());
+        applicationRequest.setCandidateId(application.getCandidateId());
+        
+        model.addAttribute("applicationRequest", applicationRequest);
+        model.addAttribute("applicationId", id);
+        model.addAttribute("jobs", jobService.getAll());
+        model.addAttribute("candidates", candidateService.getAll());
+        return "layouts/main";
+    }
+
+    @PostMapping("/{id}/edit")
+    public String updateApplication(@PathVariable Long id, @ModelAttribute("applicationRequest") ApplicationRequest request) {
+        logger.info("[ApplicationWebController] POST /applications/{}/edit - Updating application", id);
+        applicationService.update(id, request);
+        logger.info("[ApplicationWebController] Application {} updated successfully", id);
+        return "redirect:/applications/" + id;
+    }
+
     @PostMapping("/{id}/status")
     public String updateApplicationStatus(@PathVariable Long id,
                                           @RequestParam ApplicationStatus status) {

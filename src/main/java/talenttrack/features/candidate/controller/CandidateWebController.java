@@ -76,6 +76,32 @@ public class CandidateWebController {
         return "redirect:/candidates";
     }
 
+    @GetMapping("/{id}/edit")
+    public String editCandidateForm(@PathVariable Long id, Model model, Authentication auth) {
+        logger.info("[CandidateWebController] GET /candidates/{}/edit - Loading edit form", id);
+        CandidateResponse candidate = candidateService.getById(id);
+        setupLayout(model, auth, "Edit Candidate — TalentTrack Lite", "pages/candidates-edit :: content");
+        
+        CandidateRequest candidateRequest = new CandidateRequest();
+        candidateRequest.setFullName(candidate.getFullName());
+        candidateRequest.setEmail(candidate.getEmail());
+        candidateRequest.setPhone(candidate.getPhone());
+        candidateRequest.setSkills(candidate.getSkills());
+        candidateRequest.setResumeUrl(candidate.getResumeUrl());
+        
+        model.addAttribute("candidateRequest", candidateRequest);
+        model.addAttribute("candidateId", id);
+        return "layouts/main";
+    }
+
+    @PostMapping("/{id}/edit")
+    public String updateCandidate(@PathVariable Long id, @ModelAttribute("candidateRequest") CandidateRequest request) {
+        logger.info("[CandidateWebController] POST /candidates/{}/edit - Updating candidate", id);
+        candidateService.update(id, request);
+        logger.info("[CandidateWebController] Candidate {} updated successfully", id);
+        return "redirect:/candidates/" + id;
+    }
+
     @PostMapping("/{id}/delete")
     public String deleteCandidate(@PathVariable Long id, RedirectAttributes ra) {
         logger.info("[CandidateWebController] POST /candidates/{}/delete - Deleting candidate", id);

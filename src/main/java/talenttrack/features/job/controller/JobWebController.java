@@ -88,6 +88,31 @@ public class JobWebController {
         return "redirect:/jobs";
     }
 
+    @GetMapping("/{id}/edit")
+    public String editJobForm(@PathVariable Long id, Model model, Authentication auth) {
+        logger.info("[JobWebController] GET /jobs/{}/edit - Loading edit form", id);
+        JobResponse job = jobService.getById(id);
+        setupLayout(model, auth, "Edit Job — TalentTrack Lite", "pages/jobs-edit :: content");
+        
+        JobRequest jobRequest = new JobRequest();
+        jobRequest.setTitle(job.getTitle());
+        jobRequest.setDescription(job.getDescription());
+        jobRequest.setLocation(job.getLocation());
+        jobRequest.setDepartment(job.getDepartment());
+        
+        model.addAttribute("jobRequest", jobRequest);
+        model.addAttribute("jobId", id);
+        return "layouts/main";
+    }
+
+    @PostMapping("/{id}/edit")
+    public String updateJob(@PathVariable Long id, @ModelAttribute("jobRequest") JobRequest request) {
+        logger.info("[JobWebController] POST /jobs/{}/edit - Updating job", id);
+        jobService.update(id, request);
+        logger.info("[JobWebController] Job {} updated successfully", id);
+        return "redirect:/jobs/" + id;
+    }
+
     @PostMapping("/{id}/delete")
     public String deleteJob(@PathVariable Long id, RedirectAttributes ra) {
         logger.info("[JobWebController] POST /jobs/{}/delete - Deleting job", id);

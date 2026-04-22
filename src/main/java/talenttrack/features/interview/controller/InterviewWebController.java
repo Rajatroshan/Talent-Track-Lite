@@ -91,6 +91,35 @@ public class InterviewWebController {
         return "redirect:/interviews";
     }
 
+    @GetMapping("/{id}/edit")
+    public String editInterviewForm(@PathVariable Long id, Model model, Authentication auth) {
+        logger.info("[InterviewWebController] GET /interviews/{}/edit - Loading edit form", id);
+        InterviewResponse interview = interviewService.getById(id);
+        setupLayout(model, auth, "Edit Interview — TalentTrack Lite", "pages/interviews-edit :: content");
+        
+        InterviewRequest interviewRequest = new InterviewRequest();
+        interviewRequest.setApplicationId(interview.getApplicationId());
+        interviewRequest.setInterviewerId(interview.getInterviewerId());
+        interviewRequest.setScheduledAt(interview.getScheduledAt());
+        interviewRequest.setRound(interview.getRound());
+        
+        model.addAttribute("interviewRequest", interviewRequest);
+        model.addAttribute("interviewId", id);
+        model.addAttribute("applications", applicationService.getAll());
+        var interviewerRole = appRoleRepository.findByName("INTERVIEWER")
+                .orElseThrow(() -> new IllegalArgumentException("INTERVIEWER role not found"));
+        model.addAttribute("interviewers", userService.getUsersByRole(interviewerRole));
+        return "layouts/main";
+    }
+
+    @PostMapping("/{id}/edit")
+    public String updateInterview(@PathVariable Long id, @ModelAttribute("interviewRequest") InterviewRequest request) {
+        logger.info("[InterviewWebController] POST /interviews/{}/edit - Updating interview", id);
+        interviewService.update(id, request);
+        logger.info("[InterviewWebController] Interview {} updated successfully", id);
+        return "redirect:/interviews/" + id;
+    }
+
     @PostMapping("/{id}/delete")
     public String deleteInterview(@PathVariable Long id, RedirectAttributes ra) {
         logger.info("[InterviewWebController] POST /interviews/{}/delete - Deleting interview", id);
