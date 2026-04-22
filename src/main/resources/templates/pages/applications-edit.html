@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- Edit Application -->
+<div th:fragment="content">
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title">Edit Application</h1>
+            <p class="page-subtitle">Update candidate and job assignment.</p>
+        </div>
+        <a href="/applications" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <div class="content-card" style="max-width: 600px;">
+        <div class="content-card-body">
+            <form th:action="@{/applications/{id}/edit(id=${applicationId})}" th:object="${applicationRequest}" method="post">
+
+                <div class="mb-4">
+                    <label for="candidateId" class="form-label fw-bold">Select Candidate</label>
+                    <select class="form-select" id="candidateId" th:field="*{candidateId}" required>
+                        <option value="" disabled selected>Choose a candidate…</option>
+                        <option th:each="c : ${candidates}"
+                                th:value="${c.id}"
+                                th:text="${c.fullName} + ' (' + ${c.email} + ')'">Candidate</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label for="jobId" class="form-label fw-bold">Select Job Position</label>
+                    <select class="form-select" id="jobId" th:field="*{jobId}" required>
+                        <option value="" disabled selected>Choose a job…</option>
+                        <option th:each="j : ${jobs}"
+                                th:value="${j.id}"
+                                th:text="${j.title} + ' — ' + ${j.department} + ' (' + ${j.status} + ')'">Job</option>
+                    </select>
+                </div>
+
+                <div class="text-end">
+                    <button type="submit" class="btn-add"><i class="bi bi-save"></i> Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</html>

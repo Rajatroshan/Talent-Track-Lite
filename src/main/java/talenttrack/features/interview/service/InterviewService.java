@@ -1,21 +1,22 @@
 package talenttrack.features.interview.service;
 
-import talenttrack.shared.dto.InterviewRequest;
-import talenttrack.shared.dto.InterviewResponse;
-import talenttrack.shared.exception.ResourceNotFoundException;
-import talenttrack.features.application.model.Application;
-import talenttrack.features.interview.model.Interview;
-import talenttrack.features.user.model.User;
-import talenttrack.shared.model.enums.InterviewStatus;
-import talenttrack.features.application.repository.ApplicationRepository;
-import talenttrack.features.interview.repository.InterviewRepository;
-import talenttrack.features.user.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
+import java.time.LocalDateTime;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.List;
+import lombok.RequiredArgsConstructor;
+import talenttrack.features.application.model.Application;
+import talenttrack.features.application.repository.ApplicationRepository;
+import talenttrack.features.interview.model.Interview;
+import talenttrack.features.interview.repository.InterviewRepository;
+import talenttrack.features.user.model.User;
+import talenttrack.features.user.repository.UserRepository;
+import talenttrack.shared.dto.InterviewRequest;
+import talenttrack.shared.dto.InterviewResponse;
+import talenttrack.shared.exception.ResourceNotFoundException;
+import talenttrack.shared.model.enums.InterviewStatus;
 
 @Service
 @RequiredArgsConstructor
@@ -77,6 +78,24 @@ public class InterviewService {
         return interviewRepository.findByInterviewerId(interviewerId).stream()
                 .map(InterviewResponse::fromEntity)
                 .toList();
+    }
+
+    public InterviewResponse update(Long id, InterviewRequest request) {
+        Interview interview = interviewRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Interview", "id", id));
+
+        Application application = applicationRepository.findById(request.getApplicationId())
+                .orElseThrow(() -> new ResourceNotFoundException("Application", "id", request.getApplicationId()));
+
+        User interviewer = userRepository.findById(request.getInterviewerId())
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", request.getInterviewerId()));
+
+        interview.setApplication(application);
+        interview.setInterviewer(interviewer);
+        interview.setScheduledAt(request.getScheduledAt());
+        interview.setRound(request.getRound() != null ? request.getRound() : 1);
+
+        return InterviewResponse.fromEntity(interviewRepository.save(interview));
     }
 
     public InterviewResponse updateStatus(Long id, InterviewStatus status) {

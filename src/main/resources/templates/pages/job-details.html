@@ -18,6 +18,9 @@
             </div>
         </div>
         <div class="d-flex gap-2">
+            <a th:href="@{/jobs/{id}/edit(id=${job.id})}" class="btn btn-outline-primary" style="border-radius: 8px;" sec:authorize="hasAnyRole('ADMIN','RECRUITER')">
+                Edit
+            </a>
             <form th:action="@{/jobs/{id}/delete(id=${job.id})}" method="post" 
                   class="d-inline" sec:authorize="hasAnyRole('ADMIN','RECRUITER')"
                   onsubmit="return confirm('Delete this job permanently?')">

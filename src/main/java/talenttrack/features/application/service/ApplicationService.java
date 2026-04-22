@@ -1,23 +1,24 @@
 package talenttrack.features.application.service;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
+import talenttrack.features.application.model.Application;
+import talenttrack.features.application.repository.ApplicationRepository;
+import talenttrack.features.candidate.model.Candidate;
+import talenttrack.features.candidate.repository.CandidateRepository;
+import talenttrack.features.job.model.Job;
+import talenttrack.features.job.repository.JobRepository;
 import talenttrack.shared.dto.ApplicationRequest;
 import talenttrack.shared.dto.ApplicationResponse;
 import talenttrack.shared.exception.DuplicateResourceException;
 import talenttrack.shared.exception.ResourceNotFoundException;
-import talenttrack.features.application.model.Application;
-import talenttrack.features.candidate.model.Candidate;
-import talenttrack.features.job.model.Job;
 import talenttrack.shared.model.enums.ApplicationStatus;
 import talenttrack.shared.model.enums.JobStatus;
-import talenttrack.features.application.repository.ApplicationRepository;
-import talenttrack.features.candidate.repository.CandidateRepository;
-import talenttrack.features.job.repository.JobRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -91,6 +92,22 @@ public class ApplicationService {
     @Transactional(readOnly = true)
     public long countByStatus(ApplicationStatus status) {
         return applicationRepository.countByStatus(status);
+    }
+
+    public ApplicationResponse update(Long id, ApplicationRequest request) {
+        Application app = applicationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Application", "id", id));
+
+        Job job = jobRepository.findById(request.getJobId())
+                .orElseThrow(() -> new ResourceNotFoundException("Job", "id", request.getJobId()));
+
+        Candidate candidate = candidateRepository.findById(request.getCandidateId())
+                .orElseThrow(() -> new ResourceNotFoundException("Candidate", "id", request.getCandidateId()));
+
+        app.setJob(job);
+        app.setCandidate(candidate);
+
+        return ApplicationResponse.fromEntity(applicationRepository.save(app));
     }
 
     public ApplicationResponse updateStatus(Long id, ApplicationStatus status) {

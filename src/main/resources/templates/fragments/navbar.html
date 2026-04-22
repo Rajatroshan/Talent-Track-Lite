@@ -4,8 +4,9 @@
 
 <!-- Navbar Fragment -->
 <header th:fragment="navbar" class="top-navbar">
+    <div></div>
     <div class="user-info">
-        <div class="text-end">
+        <div>
             <div class="user-name" th:text="${userFullName} ?: 'User'">Admin User</div>
             <div class="user-role" th:text="${userRole} ?: 'User'">ADMIN</div>
         </div>
