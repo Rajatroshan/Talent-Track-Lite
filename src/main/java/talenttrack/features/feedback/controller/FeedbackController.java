@@ -1,20 +1,29 @@
 package talenttrack.features.feedback.controller;
 
-import talenttrack.shared.dto.FeedbackRequest;
-import talenttrack.shared.dto.FeedbackResponse;
-import talenttrack.features.feedback.service.FeedbackService;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
+import talenttrack.features.feedback.service.FeedbackService;
+import talenttrack.shared.dto.FeedbackRequest;
+import talenttrack.shared.dto.FeedbackResponse;
 
 @RestController
 @RequestMapping("/api/feedback")
@@ -54,5 +63,25 @@ public class FeedbackController {
     @Operation(summary = "List feedback by user", description = "Returns all feedback submitted by a specific interviewer")
     public ResponseEntity<List<FeedbackResponse>> getByUser(@PathVariable Long userId) {
         return ResponseEntity.ok(feedbackService.getByUser(userId));
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Update feedback", description = "Updates existing interview feedback and verdict. Requires ADMIN or INTERVIEWER role.")
+    public ResponseEntity<FeedbackResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody FeedbackRequest request) {
+        logger.info("[FeedbackController] PUT /api/feedback/{} - Updating feedback", id);
+        FeedbackResponse response = feedbackService.update(id, request);
+        logger.info("[FeedbackController] Feedback {} updated successfully", id);
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Delete feedback", description = "Permanently deletes feedback record. Requires ADMIN role.")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        logger.info("[FeedbackController] DELETE /api/feedback/{} - Deleting feedback", id);
+        feedbackService.delete(id);
+        logger.info("[FeedbackController] Feedback {} deleted successfully", id);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,31 +1,33 @@
 package talenttrack.features.job.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-import talenttrack.features.job.service.JobService;
-import talenttrack.shared.dto.JobRequest;
-import talenttrack.shared.dto.JobResponse;
-import talenttrack.shared.dto.PagedResponse;
-import talenttrack.shared.model.enums.JobStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import talenttrack.features.job.service.JobService;
+import talenttrack.shared.dto.JobRequest;
+import talenttrack.shared.dto.JobResponse;
+import talenttrack.shared.dto.PagedResponse;
+import talenttrack.shared.model.enums.JobStatus;
 
 @RestController
 @RequestMapping("/api/jobs")
@@ -75,11 +77,31 @@ public class JobController {
         return ResponseEntity.ok(response);
     }
 
+    @PutMapping("/{id}")
+    @Operation(summary = "Update job", description = "Updates an existing job posting details. Requires ADMIN or RECRUITER role.")
+    public ResponseEntity<JobResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody JobRequest request) {
+        logger.info("[JobController] PUT /api/jobs/{} - Updating job", id);
+        JobResponse response = jobService.update(id, request);
+        logger.info("[JobController] Job {} updated successfully", id);
+        return ResponseEntity.ok(response);
+    }
+
     @PatchMapping("/{id}/status")
     @Operation(summary = "Update job status", description = "Change job status to OPEN, CLOSED, or ON_HOLD. Requires ADMIN or RECRUITER role.")
     public ResponseEntity<JobResponse> updateStatus(
             @PathVariable Long id,
             @RequestParam JobStatus status) {
         return ResponseEntity.ok(jobService.updateStatus(id, status));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Delete job", description = "Permanently deletes a job posting. Requires ADMIN role.")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        logger.info("[JobController] DELETE /api/jobs/{} - Deleting job", id);
+        jobService.delete(id);
+        logger.info("[JobController] Job {} deleted successfully", id);
+        return ResponseEntity.noContent().build();
     }
 }
