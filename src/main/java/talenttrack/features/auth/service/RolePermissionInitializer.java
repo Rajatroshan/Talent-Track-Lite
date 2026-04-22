@@ -1,16 +1,17 @@
 package talenttrack.features.auth.service;
 
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import talenttrack.features.auth.model.AppRole;
 import talenttrack.features.auth.model.Permission;
 import talenttrack.features.auth.repository.AppRoleRepository;
 import talenttrack.features.auth.repository.PermissionRepository;
 import talenttrack.features.auth.repository.RolePermissionRepository;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.core.annotation.Order;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * RolePermissionInitializer - Initializes the database with default roles and permissions
@@ -154,8 +155,6 @@ public class RolePermissionInitializer implements CommandLineRunner {
 
         rolePermissionService.assignPermissionToRole(recruiter.getId(), interviewPerms[0].getId()); // INTERVIEW_CREATE
         rolePermissionService.assignPermissionToRole(recruiter.getId(), interviewPerms[1].getId()); // INTERVIEW_READ
-
-        rolePermissionService.assignPermissionToRole(recruiter.getId(), reportPerm.getId()); // REPORT_READ
 
         // INTERVIEWER: Can view jobs, candidates, interviews, update interview status, and submit feedback
         rolePermissionService.assignPermissionToRole(interviewer.getId(), jobPerms[1].getId()); // JOB_READ

@@ -31,7 +31,7 @@
             <i class="bi bi-chat-square-text-fill"></i> Feedback
         </a>
 
-        <div sec:authorize="hasAnyRole('ADMIN','RECRUITER')">
+        <div sec:authorize="hasRole('ADMIN')">
             <div class="sidebar-divider"></div>
             <a href="/reports" class="sidebar-nav-item" data-page="reports">
                 <i class="bi bi-bar-chart-line-fill"></i> Reports

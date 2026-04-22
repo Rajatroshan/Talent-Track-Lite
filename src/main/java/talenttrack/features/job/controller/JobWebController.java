@@ -1,0 +1,138 @@
+package talenttrack.features.job.controller;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import lombok.RequiredArgsConstructor;
+import talenttrack.features.job.service.JobService;
+import talenttrack.features.user.repository.UserRepository;
+import talenttrack.shared.dto.JobRequest;
+import talenttrack.shared.dto.JobResponse;
+import talenttrack.shared.dto.PagedResponse;
+import talenttrack.shared.model.enums.JobStatus;
+
+/**
+ * Web Controller for Job Management
+ */
+@Controller
+@RequestMapping("/jobs")
+@RequiredArgsConstructor
+public class JobWebController {
+    private static final Logger logger = LoggerFactory.getLogger(JobWebController.class);
+
+    private final JobService jobService;
+    private final UserRepository userRepository;
+
+    // ══════════════════════════════════════════════════════════
+    //  JOBS - LIST & MANAGE
+    // ══════════════════════════════════════════════════════════
+
+    @GetMapping
+    public String jobs(Model model, Authentication auth,
+                       @RequestParam(required = false) String keyword,
+                       @RequestParam(required = false) String status,
+                       @RequestParam(required = false) String department,
+                       @RequestParam(defaultValue = "0") int page,
+                       @RequestParam(defaultValue = "10") int size) {
+
+        setupLayout(model, auth, "Jobs — TalentTrack Lite", "pages/jobs :: content");
+
+        JobStatus jobStatus = null;
+        if (status != null && !status.isEmpty()) {
+            try { jobStatus = JobStatus.valueOf(status); } catch (Exception ignored) {}
+        }
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        PagedResponse<JobResponse> result = jobService.getAllPaged(keyword, jobStatus, department, null, null, pageable);
+
+        model.addAttribute("jobs", result.getContent());
+        model.addAttribute("currentPage", result.getPage());
+        model.addAttribute("totalPages", result.getTotalPages());
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("statusFilter", status);
+        model.addAttribute("departmentFilter", department);
+
+        return "layouts/main";
+    }
+
+    @GetMapping("/new")
+    public String newJobForm(Model model, Authentication auth) {
+        setupLayout(model, auth, "Add Job — TalentTrack Lite", "pages/jobs-new :: content");
+        model.addAttribute("jobRequest", new JobRequest());
+        return "layouts/main";
+    }
+
+    @PostMapping("/new")
+    public String createJob(@ModelAttribute("jobRequest") JobRequest request, Authentication auth) {
+        logger.info("[JobWebController] POST /jobs/new - Creating job: {}", request.getTitle());
+        if (auth != null) {
+            userRepository.findByEmail(auth.getName()).ifPresent(user -> {
+                jobService.create(request, user.getId());
+            });
+        }
+        logger.info("[JobWebController] Job created successfully");
+        return "redirect:/jobs";
+    }
+
+    @PostMapping("/{id}/delete")
+    public String deleteJob(@PathVariable Long id, RedirectAttributes ra) {
+        logger.info("[JobWebController] POST /jobs/{}/delete - Deleting job", id);
+        try {
+            jobService.delete(id);
+            logger.info("[JobWebController] Job {} deleted successfully", id);
+            ra.addFlashAttribute("success", "Job deleted successfully.");
+        } catch (Exception e) {
+            logger.warn("[JobWebController] Failed to delete job {}: {}", id, e.getMessage());
+            ra.addFlashAttribute("error", "Failed to delete job: " + e.getMessage());
+        }
+        return "redirect:/jobs";
+    }
+
+    @GetMapping("/{id}")
+    public String jobDetails(@PathVariable Long id, Model model, Authentication auth) {
+        logger.info("[JobWebController] GET /jobs/{} - Fetching job details", id);
+        JobResponse job = jobService.getById(id);
+        setupLayout(model, auth, "Job Details — TalentTrack Lite", "pages/job-details :: content");
+        model.addAttribute("job", job);
+        return "layouts/main";
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  SHARED LAYOUT SETUP
+    // ══════════════════════════════════════════════════════════
+
+    private void setupLayout(Model model, Authentication auth, String title, String contentFragment) {
+        model.addAttribute("pageTitle", title);
+        model.addAttribute("contentFragment", contentFragment);
+
+        if (auth != null) {
+            String email = auth.getName();
+            String role = auth.getAuthorities().stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .findFirst()
+                    .map(r -> r.replace("ROLE_", ""))
+                    .orElse("User");
+
+            model.addAttribute("userRole", role);
+            model.addAttribute("userInitial", email.substring(0, 1).toUpperCase());
+
+            userRepository.findByEmail(email).ifPresent(user ->
+                    model.addAttribute("userFullName", user.getFullName())
+            );
+        }
+    }
+}

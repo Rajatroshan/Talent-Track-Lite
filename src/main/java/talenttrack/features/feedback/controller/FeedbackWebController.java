@@ -1,0 +1,147 @@
+package talenttrack.features.feedback.controller;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import lombok.RequiredArgsConstructor;
+import talenttrack.features.feedback.service.FeedbackService;
+import talenttrack.features.interview.service.InterviewService;
+import talenttrack.features.user.repository.UserRepository;
+import talenttrack.shared.dto.FeedbackRequest;
+import talenttrack.shared.dto.FeedbackResponse;
+import talenttrack.shared.dto.InterviewResponse;
+import talenttrack.shared.model.enums.FeedbackVerdict;
+
+/**
+ * Web Controller for Feedback Management
+ */
+@Controller
+@RequestMapping("/feedback")
+@RequiredArgsConstructor
+public class FeedbackWebController {
+    private static final Logger logger = LoggerFactory.getLogger(FeedbackWebController.class);
+
+    private final FeedbackService feedbackService;
+    private final InterviewService interviewService;
+    private final UserRepository userRepository;
+
+    // ══════════════════════════════════════════════════════════
+    //  FEEDBACK - LIST & MANAGE
+    // ══════════════════════════════════════════════════════════
+
+    @GetMapping
+    public String feedback(Model model, Authentication auth,
+                           @RequestParam(required = false) String verdict) {
+        setupLayout(model, auth, "Feedback — TalentTrack Lite", "pages/feedback :: content");
+
+        boolean isInterviewer = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_INTERVIEWER"));
+        
+        List<FeedbackResponse> feedbacks;
+        if (isInterviewer) {
+            Long userId = userRepository.findByEmail(auth.getName()).get().getId();
+            feedbacks = feedbackService.getByUser(userId);
+        } else {
+            feedbacks = feedbackService.getAll();
+        }
+        if (verdict != null && !verdict.isEmpty()) {
+            try {
+                FeedbackVerdict fv = FeedbackVerdict.valueOf(verdict);
+                feedbacks = feedbacks.stream().filter(f -> f.getVerdict() == fv).toList();
+            } catch (Exception ignored) {}
+        }
+        model.addAttribute("feedbacks", feedbacks);
+        model.addAttribute("verdictFilter", verdict);
+
+        return "layouts/main";
+    }
+
+    @GetMapping("/new")
+    public String newFeedbackForm(Model model, Authentication auth) {
+        setupLayout(model, auth, "Submit Feedback — TalentTrack Lite", "pages/feedback-new :: content");
+        model.addAttribute("feedbackRequest", new FeedbackRequest());
+        boolean isInterviewer = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_INTERVIEWER"));
+        
+        List<InterviewResponse> dropdownInterviews;
+        if (isInterviewer) {
+            Long userId = userRepository.findByEmail(auth.getName()).get().getId();
+            dropdownInterviews = interviewService.getByInterviewer(userId);
+        } else {
+            dropdownInterviews = interviewService.getAll();
+        }
+        model.addAttribute("interviews", dropdownInterviews);
+        return "layouts/main";
+    }
+
+    @PostMapping("/new")
+    public String submitFeedback(@ModelAttribute("feedbackRequest") FeedbackRequest request, Authentication auth) {
+        logger.info("[FeedbackWebController] POST /feedback/new - Submitting feedback for interview ID: {}", request.getInterviewId());
+        String email = auth.getName();
+        Long givenById = userRepository.findByEmail(email).get().getId();
+        feedbackService.create(request, givenById);
+        logger.info("[FeedbackWebController] Feedback submitted successfully");
+        return "redirect:/feedback";
+    }
+
+    @PostMapping("/{id}/delete")
+    public String deleteFeedback(@PathVariable Long id, RedirectAttributes ra) {
+        logger.info("[FeedbackWebController] POST /feedback/{}/delete - Deleting feedback", id);
+        try {
+            feedbackService.delete(id);
+            logger.info("[FeedbackWebController] Feedback {} deleted successfully", id);
+            ra.addFlashAttribute("success", "Feedback deleted successfully.");
+        } catch (Exception e) {
+            logger.warn("[FeedbackWebController] Failed to delete feedback {}: {}", id, e.getMessage());
+            ra.addFlashAttribute("error", "Failed to delete feedback: " + e.getMessage());
+        }
+        return "redirect:/feedback";
+    }
+
+    @GetMapping("/{id}")
+    public String feedbackDetails(@PathVariable Long id, Model model, Authentication auth) {
+        logger.info("[FeedbackWebController] GET /feedback/{} - Fetching feedback details", id);
+        FeedbackResponse fb = feedbackService.getById(id);
+        setupLayout(model, auth, "Feedback Details — TalentTrack Lite", "pages/feedback-details :: content");
+        model.addAttribute("feedback", fb);
+        return "layouts/main";
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  SHARED LAYOUT SETUP
+    // ══════════════════════════════════════════════════════════
+
+    private void setupLayout(Model model, Authentication auth, String title, String contentFragment) {
+        model.addAttribute("pageTitle", title);
+        model.addAttribute("contentFragment", contentFragment);
+
+        if (auth != null) {
+            String email = auth.getName();
+            String role = auth.getAuthorities().stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .findFirst()
+                    .map(r -> r.replace("ROLE_", ""))
+                    .orElse("User");
+
+            model.addAttribute("userRole", role);
+            model.addAttribute("userInitial", email.substring(0, 1).toUpperCase());
+
+            userRepository.findByEmail(email).ifPresent(user ->
+                    model.addAttribute("userFullName", user.getFullName())
+            );
+        }
+    }
+}

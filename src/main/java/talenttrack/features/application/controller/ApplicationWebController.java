@@ -1,0 +1,137 @@
+package talenttrack.features.application.controller;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import lombok.RequiredArgsConstructor;
+import talenttrack.features.application.service.ApplicationService;
+import talenttrack.features.candidate.service.CandidateService;
+import talenttrack.features.job.service.JobService;
+import talenttrack.features.user.repository.UserRepository;
+import talenttrack.shared.dto.ApplicationRequest;
+import talenttrack.shared.dto.ApplicationResponse;
+import talenttrack.shared.model.enums.ApplicationStatus;
+
+/**
+ * Web Controller for Application Management
+ */
+@Controller
+@RequestMapping("/applications")
+@RequiredArgsConstructor
+public class ApplicationWebController {
+    private static final Logger logger = LoggerFactory.getLogger(ApplicationWebController.class);
+
+    private final ApplicationService applicationService;
+    private final CandidateService candidateService;
+    private final JobService jobService;
+    private final UserRepository userRepository;
+
+    // ══════════════════════════════════════════════════════════
+    //  APPLICATIONS - LIST & MANAGE
+    // ══════════════════════════════════════════════════════════
+
+    @GetMapping
+    public String applications(Model model, Authentication auth,
+                               @RequestParam(required = false) String status) {
+        setupLayout(model, auth, "Applications — TalentTrack Lite", "pages/applications :: content");
+
+        List<ApplicationResponse> apps = applicationService.getAll();
+        if (status != null && !status.isEmpty()) {
+            try {
+                ApplicationStatus appStatus = ApplicationStatus.valueOf(status);
+                apps = apps.stream().filter(a -> a.getStatus() == appStatus).toList();
+            } catch (Exception ignored) {}
+        }
+        model.addAttribute("applications", apps);
+        model.addAttribute("statusFilter", status);
+
+        return "layouts/main";
+    }
+
+    @GetMapping("/new")
+    public String newApplicationForm(Model model, Authentication auth) {
+        setupLayout(model, auth, "Assign Candidate — TalentTrack Lite", "pages/applications-new :: content");
+        model.addAttribute("applicationRequest", new ApplicationRequest());
+        model.addAttribute("candidates", candidateService.getAll());
+        model.addAttribute("jobs", jobService.getAll());
+        return "layouts/main";
+    }
+
+    @PostMapping("/new")
+    public String createApplication(@ModelAttribute("applicationRequest") ApplicationRequest request) {
+        logger.info("[ApplicationWebController] POST /applications/new - Creating application for Job ID: {}, Candidate ID: {}", request.getJobId(), request.getCandidateId());
+        applicationService.create(request);
+        logger.info("[ApplicationWebController] Application created successfully");
+        return "redirect:/applications";
+    }
+
+    @PostMapping("/{id}/status")
+    public String updateApplicationStatus(@PathVariable Long id,
+                                          @RequestParam ApplicationStatus status) {
+        logger.info("[ApplicationWebController] POST /applications/{}/status - Updating status to: {}", id, status);
+        applicationService.updateStatus(id, status);
+        logger.info("[ApplicationWebController] Application {} status updated to: {}", id, status);
+        return "redirect:/applications";
+    }
+
+    @PostMapping("/{id}/delete")
+    public String deleteApplication(@PathVariable Long id, RedirectAttributes ra) {
+        logger.info("[ApplicationWebController] POST /applications/{}/delete - Deleting application", id);
+        try {
+            applicationService.delete(id);
+            logger.info("[ApplicationWebController] Application {} deleted successfully", id);
+            ra.addFlashAttribute("success", "Application deleted successfully.");
+        } catch (Exception e) {
+            logger.warn("[ApplicationWebController] Failed to delete application {}: {}", id, e.getMessage());
+            ra.addFlashAttribute("error", "Failed to delete application: " + e.getMessage());
+        }
+        return "redirect:/applications";
+    }
+
+    @GetMapping("/{id}")
+    public String applicationDetails(@PathVariable Long id, Model model, Authentication auth) {
+        logger.info("[ApplicationWebController] GET /applications/{} - Fetching application details", id);
+        ApplicationResponse app = applicationService.getById(id);
+        setupLayout(model, auth, "Application Details — TalentTrack Lite", "pages/application-details :: content");
+        model.addAttribute("app", app);
+        return "layouts/main";
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  SHARED LAYOUT SETUP
+    // ══════════════════════════════════════════════════════════
+
+    private void setupLayout(Model model, Authentication auth, String title, String contentFragment) {
+        model.addAttribute("pageTitle", title);
+        model.addAttribute("contentFragment", contentFragment);
+
+        if (auth != null) {
+            String email = auth.getName();
+            String role = auth.getAuthorities().stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .findFirst()
+                    .map(r -> r.replace("ROLE_", ""))
+                    .orElse("User");
+
+            model.addAttribute("userRole", role);
+            model.addAttribute("userInitial", email.substring(0, 1).toUpperCase());
+
+            userRepository.findByEmail(email).ifPresent(user ->
+                    model.addAttribute("userFullName", user.getFullName())
+            );
+        }
+    }
+}
