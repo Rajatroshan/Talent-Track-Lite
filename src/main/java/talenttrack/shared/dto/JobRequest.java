@@ -2,6 +2,7 @@ package talenttrack.shared.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
+import talenttrack.shared.model.enums.JobStatus;
 
 @Data
 public class JobRequest {
@@ -14,4 +15,6 @@ public class JobRequest {
     private String location;
 
     private String department;
+
+    private JobStatus status;
 }

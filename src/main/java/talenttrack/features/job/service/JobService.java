@@ -38,12 +38,14 @@ public class JobService {
                     return new ResourceNotFoundException("User", "id", recruiterId);
                 });
 
+        JobStatus jobStatus = (request.getStatus() != null) ? request.getStatus() : JobStatus.OPEN;
+
         Job job = Job.builder()
                 .title(request.getTitle())
                 .description(request.getDescription())
                 .location(request.getLocation())
                 .department(request.getDepartment())
-                .status(JobStatus.OPEN)
+                .status(jobStatus)
                 .postedBy(recruiter)
                 .build();
 
@@ -114,6 +116,9 @@ public class JobService {
         job.setDescription(request.getDescription());
         job.setLocation(request.getLocation());
         job.setDepartment(request.getDepartment());
+        if (request.getStatus() != null) {
+            job.setStatus(request.getStatus());
+        }
 
         return JobResponse.fromEntity(jobRepository.save(job));
     }

@@ -42,6 +42,14 @@
                     <label for="description" class="form-label fw-bold">Job Description</label>
                     <textarea id="description" th:field="*{description}" class="form-control" rows="4" placeholder="Briefly describe the role and requirements..."></textarea>
                 </div>
+
+                <div class="mb-4">
+                    <label for="status" class="form-label fw-bold">Job Status</label>
+                    <select id="status" th:field="*{status}" class="form-select">
+                        <option value="">Select Status...</option>
+                        <option th:each="jobStatus : ${jobStatuses}" th:value="${jobStatus}" th:text="${jobStatus}">OPEN</option>
+                    </select>
+                </div>
                 
                 <div class="d-flex justify-content-end gap-2">
                     <a href="/jobs" class="btn btn-light">Cancel</a>

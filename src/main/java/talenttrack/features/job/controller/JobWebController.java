@@ -73,6 +73,7 @@ public class JobWebController {
     public String newJobForm(Model model, Authentication auth) {
         setupLayout(model, auth, "Add Job — TalentTrack Lite", "pages/jobs-new :: content");
         model.addAttribute("jobRequest", new JobRequest());
+        model.addAttribute("jobStatuses", JobStatus.values());
         return "layouts/main";
     }
 
@@ -99,9 +100,11 @@ public class JobWebController {
         jobRequest.setDescription(job.getDescription());
         jobRequest.setLocation(job.getLocation());
         jobRequest.setDepartment(job.getDepartment());
+        jobRequest.setStatus(job.getStatus());
         
         model.addAttribute("jobRequest", jobRequest);
         model.addAttribute("jobId", id);
+        model.addAttribute("jobStatuses", JobStatus.values());
         return "layouts/main";
     }
 
