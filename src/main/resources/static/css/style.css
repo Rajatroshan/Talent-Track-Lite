@@ -672,6 +672,25 @@ h6 { font-size: 14px; }
 .badge-verdict-no { background: var(--danger-light); color: var(--danger); }
 .badge-verdict-strong_no { background: var(--danger-bg); color: var(--danger); }
 
+/* ── Role Badges ────────────────────────────────────── */
+.bg-role-admin {
+    background-color: #5B21B6 !important;
+    color: white !important;
+    font-weight: 600;
+}
+
+.bg-role-interviewer {
+    background-color: #0891B2 !important;
+    color: white !important;
+    font-weight: 600;
+}
+
+.bg-role-recruiter {
+    background-color: #DC2626 !important;
+    color: white !important;
+    font-weight: 600;
+}
+
 /* ── Avatar Initials ────────────────────────────────── */
 .avatar-sm {
     width: 32px;
@@ -895,12 +914,81 @@ h6 { font-size: 14px; }
     align-items: center;
     border-top: 1px solid var(--border-color);
     background: var(--bg-body);
+    flex-wrap: wrap;
+    gap: 20px;
+    min-height: 60px;
 }
 
 .pagination-info {
     font-size: 14px;
     color: var(--text-secondary);
     font-weight: 500;
+    white-space: nowrap;
+}
+
+.pagination-wrapper nav {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    min-width: 300px;
+}
+
+.pagination-wrapper .pagination {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.pagination-wrapper .page-item {
+    list-style: none;
+}
+
+.pagination-wrapper .page-item.disabled .page-link {
+    pointer-events: none;
+    color: var(--text-muted);
+    background-color: var(--bg-card);
+    border-color: var(--border-color);
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.pagination-wrapper .page-item.active .page-link {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(91, 33, 182, 0.2);
+}
+
+.pagination-wrapper .page-link {
+    position: relative;
+    display: inline-block;
+    padding: 8px 12px;
+    margin-left: 0;
+    line-height: 1.25;
+    color: var(--primary);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    transition: var(--transition-fast);
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+    min-width: 40px;
+    text-align: center;
+}
+
+.pagination-wrapper .page-link:hover:not(.disabled) {
+    color: white;
+    background-color: var(--primary-light);
+    border-color: var(--primary-light);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(91, 33, 182, 0.2);
 }
 
 /* ── Error Alert ────────────────────────────────────── */
@@ -915,7 +1003,7 @@ h6 { font-size: 14px; }
     font-weight: 500;
 }
 
-/* ── Search & Filters Bar ───────────────────────────── */
+/* Search & Filters Bar  */
 .filters-bar {
     display: flex;
     gap: 12px;

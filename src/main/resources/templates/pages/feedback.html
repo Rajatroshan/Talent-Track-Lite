@@ -99,6 +99,28 @@
                 </tr>
             </tbody>
         </table>
+
+        <!-- Pagination -->
+        <div class="pagination-wrapper" th:if="${totalElements != null and totalElements > 0}">
+            <div class="pagination-info">
+                Showing page <span th:text="${currentPage + 1}">1</span> of <span th:text="${totalPages}">5</span>
+                <span th:text="' (' + totalElements + ' total feedback)'"></span>
+            </div>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                        <a class="page-link" th:href="@{/feedback(page=${currentPage - 1}, verdict=${verdictFilter})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                        th:classappend="${i == currentPage} ? 'active'">
+                        <a class="page-link" th:href="@{/feedback(page=${i}, verdict=${verdictFilter})}" th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                        <a class="page-link" th:href="@{/feedback(page=${currentPage + 1}, verdict=${verdictFilter})}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
     </div>
 
 </div>

@@ -3,6 +3,8 @@ package talenttrack.features.interview.service;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +17,7 @@ import talenttrack.features.user.model.User;
 import talenttrack.features.user.repository.UserRepository;
 import talenttrack.shared.dto.InterviewRequest;
 import talenttrack.shared.dto.InterviewResponse;
+import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.exception.ResourceNotFoundException;
 import talenttrack.shared.model.enums.InterviewStatus;
 
@@ -68,6 +71,17 @@ public class InterviewService {
         return interviewRepository.findAll().stream()
                 .map(InterviewResponse::fromEntity)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResponse<InterviewResponse> getAllPaged(InterviewStatus status, Pageable pageable) {
+        Page<Interview> page;
+        if (status != null) {
+            page = interviewRepository.findByStatus(status, pageable);
+        } else {
+            page = interviewRepository.findAll(pageable);
+        }
+        return PagedResponse.from(page, InterviewResponse::fromEntity);
     }
 
     @Transactional(readOnly = true)

@@ -4,6 +4,9 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
@@ -23,6 +26,7 @@ import talenttrack.features.job.service.JobService;
 import talenttrack.features.user.repository.UserRepository;
 import talenttrack.shared.dto.ApplicationRequest;
 import talenttrack.shared.dto.ApplicationResponse;
+import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.model.enums.ApplicationStatus;
 
 /**
@@ -45,17 +49,25 @@ public class ApplicationWebController {
 
     @GetMapping
     public String applications(Model model, Authentication auth,
-                               @RequestParam(required = false) String status) {
+                               @RequestParam(required = false) String status,
+                               @RequestParam(defaultValue = "0") int page,
+                               @RequestParam(defaultValue = "10") int size) {
         setupLayout(model, auth, "Applications — TalentTrack Lite", "pages/applications :: content");
 
-        List<ApplicationResponse> apps = applicationService.getAll();
+        ApplicationStatus appStatus = null;
         if (status != null && !status.isEmpty()) {
             try {
-                ApplicationStatus appStatus = ApplicationStatus.valueOf(status);
-                apps = apps.stream().filter(a -> a.getStatus() == appStatus).toList();
+                appStatus = ApplicationStatus.valueOf(status);
             } catch (Exception ignored) {}
         }
-        model.addAttribute("applications", apps);
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "appliedAt"));
+        PagedResponse<ApplicationResponse> result = applicationService.getAllPaged(appStatus, pageable);
+
+        model.addAttribute("applications", result.getContent());
+        model.addAttribute("currentPage", result.getPage());
+        model.addAttribute("totalPages", result.getTotalPages());
+        model.addAttribute("totalElements", result.getTotalElements());
         model.addAttribute("statusFilter", status);
 
         return "layouts/main";

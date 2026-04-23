@@ -13,7 +13,7 @@
     </div>
 
     <div class="content-card" style="max-width: 600px;">
-        <form th:action="@{/users/{id}/edit(id=${userId})}" th:object="${userRequest}" method="post">
+        <form class="content-card-body" th:action="@{/users/{id}/edit(id=${userId})}" th:object="${userRequest}" method="post">
             
             <div class="mb-4">
                 <label for="fullName" class="form-label fw-bold">Full Name</label>

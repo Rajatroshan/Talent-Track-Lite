@@ -2,6 +2,8 @@ package talenttrack.features.feedback.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +16,7 @@ import talenttrack.features.user.model.User;
 import talenttrack.features.user.repository.UserRepository;
 import talenttrack.shared.dto.FeedbackRequest;
 import talenttrack.shared.dto.FeedbackResponse;
+import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.exception.ResourceNotFoundException;
 import talenttrack.shared.model.enums.InterviewStatus;
 
@@ -80,6 +83,12 @@ public class FeedbackService {
         return feedbackRepository.findAll().stream()
                 .map(FeedbackResponse::fromEntity)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResponse<FeedbackResponse> getAllPaged(Pageable pageable) {
+        Page<Feedback> page = feedbackRepository.findAll(pageable);
+        return PagedResponse.from(page, FeedbackResponse::fromEntity);
     }
 
     @Transactional(readOnly = true)

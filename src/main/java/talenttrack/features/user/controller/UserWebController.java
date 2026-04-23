@@ -2,6 +2,9 @@ package talenttrack.features.user.controller;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -12,12 +15,14 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import lombok.RequiredArgsConstructor;
 import talenttrack.features.auth.repository.AppRoleRepository;
 import talenttrack.features.user.repository.UserRepository;
 import talenttrack.features.user.service.UserService;
+import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.dto.UserRequest;
 import talenttrack.shared.dto.UserResponse;
 
@@ -40,10 +45,36 @@ public class UserWebController {
     // ══════════════════════════════════════════════════════════
 
     @GetMapping
-    public String users(Model model, Authentication auth) {
-        logger.info("[UserWebController] GET /users - Fetching all users");
+    public String users(Model model, Authentication auth,
+                        @RequestParam(required = false) String name,
+                        @RequestParam(required = false) String email,
+                        @RequestParam(required = false) String role,
+                        @RequestParam(required = false) String status,
+                        @RequestParam(defaultValue = "0") int page,
+                        @RequestParam(defaultValue = "10") int size) {
+
+        logger.info("[UserWebController] GET /users - Fetching users with filters (page: {}, size: {}, name: {}, email: {}, role: {}, status: {})",
+                page, size, name, email, role, status);
+        
         setupLayout(model, auth, "Users — TalentTrack Lite", "pages/users :: content");
-        model.addAttribute("users", userService.getAllUsers());
+
+        Boolean activeStatus = null;
+        if (status != null && !status.isEmpty()) {
+            activeStatus = "active".equalsIgnoreCase(status);
+        }
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
+        PagedResponse<UserResponse> result = userService.getAllPagedFiltered(name, email, role, activeStatus, pageable);
+
+        model.addAttribute("users", result.getContent());
+        model.addAttribute("currentPage", result.getPage());
+        model.addAttribute("totalPages", result.getTotalPages());
+        model.addAttribute("totalElements", result.getTotalElements());
+        model.addAttribute("nameFilter", name);
+        model.addAttribute("emailFilter", email);
+        model.addAttribute("roleFilter", role);
+        model.addAttribute("statusFilter", status);
+
         return "layouts/main";
     }
 
