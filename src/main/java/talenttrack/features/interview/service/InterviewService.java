@@ -42,6 +42,10 @@ public class InterviewService {
                 .status(InterviewStatus.SCHEDULED)
                 .build();
 
+        // Update application status to INTERVIEWING when interview is scheduled
+        application.setStatus(talenttrack.shared.model.enums.ApplicationStatus.INTERVIEWING);
+        applicationRepository.save(application);
+
         return InterviewResponse.fromEntity(interviewRepository.save(interview));
     }
 

@@ -94,6 +94,15 @@ public class UserWebController {
         return "redirect:/users/" + id;
     }
 
+    @GetMapping("/{id}")
+    public String userDetails(@PathVariable Long id, Model model, Authentication auth) {
+        logger.info("[UserWebController] GET /users/{} - Fetching user details", id);
+        UserResponse user = userService.getById(id);
+        setupLayout(model, auth, "User Details — TalentTrack Lite", "pages/users-details :: content");
+        model.addAttribute("user", user);
+        return "layouts/main";
+    }
+
     @PostMapping("/{id}/toggle")
     public String toggleUserStatus(@PathVariable Long id) {
         logger.info("[UserWebController] POST /users/{}/toggle - Toggling user status", id);

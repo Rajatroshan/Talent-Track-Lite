@@ -57,10 +57,15 @@ public class FeedbackService {
             app.setStatus(talenttrack.shared.model.enums.ApplicationStatus.REJECTED);
             interview.setStatus(InterviewStatus.COMPLETED);
         } else {
+            // For MAYBE verdict, keep application in INTERVIEWING status but mark interview as completed
             interview.setStatus(InterviewStatus.COMPLETED);
         }
 
-        return FeedbackResponse.fromEntity(feedbackRepository.save(feedback));
+        // Save feedback and ensure interview is updated
+        Feedback savedFeedback = feedbackRepository.save(feedback);
+        interviewRepository.save(interview);
+        
+        return FeedbackResponse.fromEntity(savedFeedback);
     }
 
     @Transactional(readOnly = true)
