@@ -4,6 +4,9 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,6 +16,8 @@ import talenttrack.features.auth.model.AppRole;
 import talenttrack.features.auth.repository.AppRoleRepository;
 import talenttrack.features.user.model.User;
 import talenttrack.features.user.repository.UserRepository;
+import talenttrack.features.user.repository.UserSpecification;
+import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.dto.RegisterRequest;
 import talenttrack.shared.dto.UserResponse;
 import talenttrack.shared.exception.DuplicateResourceException;
@@ -86,6 +91,21 @@ public class UserService {
                 .toList();
     }
 
+    /**
+     * Paginated + filtered user listing.
+     * All filter params are optional — pass null to skip a filter.
+     */
+    @Transactional(readOnly = true)
+    public PagedResponse<UserResponse> getAllPagedFiltered(String name, String email, String role, Boolean active, Pageable pageable) {
+        Specification<User> spec = Specification
+                .where(UserSpecification.hasName(name))
+                .and(UserSpecification.hasEmail(email))
+                .and(UserSpecification.hasRole(role))
+                .and(UserSpecification.isActive(active));
+
+        Page<User> page = userRepository.findAll(spec, pageable);
+        return PagedResponse.from(page, UserResponse::fromEntity);
+    }
 
     @Transactional(readOnly = true)
     public List<UserResponse> getUsersByRole(AppRole role) {

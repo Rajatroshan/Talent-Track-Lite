@@ -1,9 +1,10 @@
 package talenttrack.features.interview.controller;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
@@ -24,6 +25,7 @@ import talenttrack.features.user.repository.UserRepository;
 import talenttrack.features.user.service.UserService;
 import talenttrack.shared.dto.InterviewRequest;
 import talenttrack.shared.dto.InterviewResponse;
+import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.model.enums.InterviewStatus;
 
 /**
@@ -47,26 +49,25 @@ public class InterviewWebController {
 
     @GetMapping
     public String interviews(Model model, Authentication auth,
-                             @RequestParam(required = false) String status) {
+                             @RequestParam(required = false) String status,
+                             @RequestParam(defaultValue = "0") int page,
+                             @RequestParam(defaultValue = "10") int size) {
         setupLayout(model, auth, "Interviews — TalentTrack Lite", "pages/interviews :: content");
 
-        boolean isInterviewer = auth != null && auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_INTERVIEWER"));
-                
-        List<InterviewResponse> interviews;
-        if (isInterviewer) {
-            Long userId = userRepository.findByEmail(auth.getName()).get().getId();
-            interviews = interviewService.getByInterviewer(userId);
-        } else {
-            interviews = interviewService.getAll();
-        }
+        InterviewStatus intStatus = null;
         if (status != null && !status.isEmpty()) {
             try {
-                InterviewStatus intStatus = InterviewStatus.valueOf(status);
-                interviews = interviews.stream().filter(i -> i.getStatus() == intStatus).toList();
+                intStatus = InterviewStatus.valueOf(status);
             } catch (Exception ignored) {}
         }
-        model.addAttribute("interviews", interviews);
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "scheduledAt"));
+        PagedResponse<InterviewResponse> result = interviewService.getAllPaged(intStatus, pageable);
+
+        model.addAttribute("interviews", result.getContent());
+        model.addAttribute("currentPage", result.getPage());
+        model.addAttribute("totalPages", result.getTotalPages());
+        model.addAttribute("totalElements", result.getTotalElements());
         model.addAttribute("statusFilter", status);
 
         return "layouts/main";

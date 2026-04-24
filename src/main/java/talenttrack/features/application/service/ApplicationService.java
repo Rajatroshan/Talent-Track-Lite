@@ -3,6 +3,7 @@ package talenttrack.features.application.service;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +16,7 @@ import talenttrack.features.job.model.Job;
 import talenttrack.features.job.repository.JobRepository;
 import talenttrack.shared.dto.ApplicationRequest;
 import talenttrack.shared.dto.ApplicationResponse;
+import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.exception.DuplicateResourceException;
 import talenttrack.shared.exception.ResourceNotFoundException;
 import talenttrack.shared.model.enums.ApplicationStatus;
@@ -80,6 +82,19 @@ public class ApplicationService {
         return applicationRepository.findAll().stream()
                 .map(ApplicationResponse::fromEntity)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResponse<ApplicationResponse> getAllPaged(ApplicationStatus status, Pageable pageable) {
+        org.springframework.data.domain.Page<Application> page;
+        
+        if (status != null) {
+            page = applicationRepository.findByStatus(status, pageable);
+        } else {
+            page = applicationRepository.findAll(pageable);
+        }
+        
+        return PagedResponse.from(page, ApplicationResponse::fromEntity);
     }
 
     @Transactional(readOnly = true)

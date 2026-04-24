@@ -1,9 +1,10 @@
 package talenttrack.features.feedback.controller;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.List;
 
 import lombok.RequiredArgsConstructor;
 import talenttrack.features.feedback.service.FeedbackService;
@@ -23,6 +25,7 @@ import talenttrack.features.user.repository.UserRepository;
 import talenttrack.shared.dto.FeedbackRequest;
 import talenttrack.shared.dto.FeedbackResponse;
 import talenttrack.shared.dto.InterviewResponse;
+import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.model.enums.FeedbackVerdict;
 
 /**
@@ -44,26 +47,31 @@ public class FeedbackWebController {
 
     @GetMapping
     public String feedback(Model model, Authentication auth,
-                           @RequestParam(required = false) String verdict) {
+                           @RequestParam(required = false) String verdict,
+                           @RequestParam(defaultValue = "0") int page,
+                           @RequestParam(defaultValue = "10") int size) {
         setupLayout(model, auth, "Feedback — TalentTrack Lite", "pages/feedback :: content");
 
-        boolean isInterviewer = auth != null && auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_INTERVIEWER"));
-        
-        List<FeedbackResponse> feedbacks;
-        if (isInterviewer) {
-            Long userId = userRepository.findByEmail(auth.getName()).get().getId();
-            feedbacks = feedbackService.getByUser(userId);
-        } else {
-            feedbacks = feedbackService.getAll();
-        }
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        PagedResponse<FeedbackResponse> result = feedbackService.getAllPaged(pageable);
+
         if (verdict != null && !verdict.isEmpty()) {
             try {
                 FeedbackVerdict fv = FeedbackVerdict.valueOf(verdict);
-                feedbacks = feedbacks.stream().filter(f -> f.getVerdict() == fv).toList();
-            } catch (Exception ignored) {}
+                var filteredContent = result.getContent().stream()
+                        .filter(f -> f.getVerdict() == fv)
+                        .toList();
+                model.addAttribute("feedbacks", filteredContent);
+            } catch (Exception ignored) {
+                model.addAttribute("feedbacks", result.getContent());
+            }
+        } else {
+            model.addAttribute("feedbacks", result.getContent());
         }
-        model.addAttribute("feedbacks", feedbacks);
+
+        model.addAttribute("currentPage", result.getPage());
+        model.addAttribute("totalPages", result.getTotalPages());
+        model.addAttribute("totalElements", result.getTotalElements());
         model.addAttribute("verdictFilter", verdict);
 
         return "layouts/main";
@@ -77,9 +85,10 @@ public class FeedbackWebController {
                 .anyMatch(a -> a.getAuthority().equals("ROLE_INTERVIEWER"));
         
         List<InterviewResponse> dropdownInterviews;
-        if (isInterviewer) {
-            Long userId = userRepository.findByEmail(auth.getName()).get().getId();
-            dropdownInterviews = interviewService.getByInterviewer(userId);
+        if (isInterviewer && auth != null) {
+            dropdownInterviews = userRepository.findByEmail(auth.getName())
+                    .map(user -> interviewService.getByInterviewer(user.getId()))
+                    .orElseGet(interviewService::getAll);
         } else {
             dropdownInterviews = interviewService.getAll();
         }

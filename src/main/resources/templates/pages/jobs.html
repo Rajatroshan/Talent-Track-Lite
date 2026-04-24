@@ -77,21 +77,22 @@
         </table>
 
         <!-- Pagination -->
-        <div class="pagination-wrapper" th:if="${totalPages > 1}">
+        <div class="pagination-wrapper" th:if="${totalElements != null and totalElements > 0}">
             <div class="pagination-info">
                 Showing page <span th:text="${currentPage + 1}">1</span> of <span th:text="${totalPages}">5</span>
+                <span th:text="' (' + totalElements + ' total jobs)'"></span>
             </div>
             <nav>
                 <ul class="pagination pagination-sm mb-0">
                     <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
-                        <a class="page-link" th:href="@{/jobs(page=${currentPage - 1}, keyword=${keyword}, status=${statusFilter})}">Previous</a>
+                        <a class="page-link" th:href="@{/jobs(page=${currentPage - 1}, size=10, keyword=${keyword}, status=${statusFilter}, department=${departmentFilter})}">Previous</a>
                     </li>
                     <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
                         th:classappend="${i == currentPage} ? 'active'">
-                        <a class="page-link" th:href="@{/jobs(page=${i}, keyword=${keyword}, status=${statusFilter})}" th:text="${i + 1}">1</a>
+                        <a class="page-link" th:href="@{/jobs(page=${i}, size=10, keyword=${keyword}, status=${statusFilter}, department=${departmentFilter})}" th:text="${i + 1}">1</a>
                     </li>
                     <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
-                        <a class="page-link" th:href="@{/jobs(page=${currentPage + 1}, keyword=${keyword}, status=${statusFilter})}">Next</a>
+                        <a class="page-link" th:href="@{/jobs(page=${currentPage + 1}, size=10, keyword=${keyword}, status=${statusFilter}, department=${departmentFilter})}">Next</a>
                     </li>
                 </ul>
             </nav>
