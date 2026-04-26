@@ -87,11 +87,18 @@ public class UserWebController {
     }
 
     @PostMapping("/new")
-    public String createUser(@ModelAttribute("userRequest") UserRequest request) {
+    public String createUser(@ModelAttribute("userRequest") UserRequest request, RedirectAttributes ra) {
         logger.info("[UserWebController] POST /users/new - Creating user: {}", request.getEmail());
-        userService.createUser(request);
-        logger.info("[UserWebController] User created successfully");
-        return "redirect:/users";
+        try {
+            userService.createUser(request);
+            logger.info("[UserWebController] User created successfully");
+            ra.addFlashAttribute("success", "User created successfully.");
+            return "redirect:/users";
+        } catch (Exception e) {
+            logger.warn("[UserWebController] Failed to create user: {}", e.getMessage());
+            ra.addFlashAttribute("error", "Failed to create user. Please try again.");
+            return "redirect:/users/new";
+        }
     }
 
     @GetMapping("/{id}/edit")
@@ -135,10 +142,16 @@ public class UserWebController {
     }
 
     @PostMapping("/{id}/toggle")
-    public String toggleUserStatus(@PathVariable Long id) {
+    public String toggleUserStatus(@PathVariable Long id, RedirectAttributes ra) {
         logger.info("[UserWebController] POST /users/{}/toggle - Toggling user status", id);
-        userService.toggleUserStatus(id);
-        logger.info("[UserWebController] User {} status toggled successfully", id);
+        try {
+            userService.toggleUserStatus(id);
+            logger.info("[UserWebController] User {} status toggled successfully", id);
+            ra.addFlashAttribute("success", "User status updated successfully.");
+        } catch (Exception e) {
+            logger.warn("[UserWebController] Failed to toggle user {}: {}", id, e.getMessage());
+            ra.addFlashAttribute("error", "Failed to update user status. Please try again.");
+        }
         return "redirect:/users";
     }
 

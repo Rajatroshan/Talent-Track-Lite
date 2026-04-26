@@ -79,15 +79,29 @@ public class JobWebController {
     }
 
     @PostMapping("/new")
-    public String createJob(@ModelAttribute("jobRequest") JobRequest request, Authentication auth) {
+    public String createJob(@ModelAttribute("jobRequest") JobRequest request,
+                            Authentication auth,
+                            RedirectAttributes ra) {
         logger.info("[JobWebController] POST /jobs/new - Creating job: {}", request.getTitle());
-        if (auth != null) {
-            userRepository.findByEmail(auth.getName()).ifPresent(user -> {
-                jobService.create(request, user.getId());
-            });
+        try {
+            if (auth == null) {
+                ra.addFlashAttribute("error", "Please login to create a job.");
+                return "redirect:/login";
+            }
+
+            Long userId = userRepository.findByEmail(auth.getName())
+                    .map(user -> user.getId())
+                    .orElseThrow(() -> new IllegalStateException("Unable to resolve logged-in user."));
+
+            jobService.create(request, userId);
+            logger.info("[JobWebController] Job created successfully");
+            ra.addFlashAttribute("success", "Job created successfully.");
+            return "redirect:/jobs";
+        } catch (Exception e) {
+            logger.warn("[JobWebController] Failed to create job: {}", e.getMessage());
+            ra.addFlashAttribute("error", "Failed to create job. Please try again.");
+            return "redirect:/jobs/new";
         }
-        logger.info("[JobWebController] Job created successfully");
-        return "redirect:/jobs";
     }
 
     @GetMapping("/{id}/edit")
@@ -110,10 +124,18 @@ public class JobWebController {
     }
 
     @PostMapping("/{id}/edit")
-    public String updateJob(@PathVariable Long id, @ModelAttribute("jobRequest") JobRequest request) {
+    public String updateJob(@PathVariable Long id,
+                            @ModelAttribute("jobRequest") JobRequest request,
+                            RedirectAttributes ra) {
         logger.info("[JobWebController] POST /jobs/{}/edit - Updating job", id);
-        jobService.update(id, request);
-        logger.info("[JobWebController] Job {} updated successfully", id);
+        try {
+            jobService.update(id, request);
+            logger.info("[JobWebController] Job {} updated successfully", id);
+            ra.addFlashAttribute("success", "Job updated successfully.");
+        } catch (Exception e) {
+            logger.warn("[JobWebController] Failed to update job {}: {}", id, e.getMessage());
+            ra.addFlashAttribute("error", "Failed to update job. Please try again.");
+        }
         return "redirect:/jobs/" + id;
     }
 

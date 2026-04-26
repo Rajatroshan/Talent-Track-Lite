@@ -12,8 +12,9 @@
         </a>
     </div>
 
-    <div class="content-card" style="max-width: 700px;">
-        <form th:action="@{/interviews/new}" th:object="${interviewRequest}" method="post">
+    <div class="content-card mx-auto" style="max-width: 700px;">
+        <div class="content-card-body">
+            <form th:action="@{/interviews/new}" th:object="${interviewRequest}" method="post">
             
             <div class="mb-4">
                 <label for="applicationId" class="form-label fw-bold">Candidate Application</label>
@@ -47,10 +48,11 @@
                 </div>
             </div>
 
-            <div class="text-end">
-                <button type="submit" class="btn btn-primary px-4 py-2">Confirm Schedule</button>
-            </div>
-        </form>
+                <div class="text-end">
+                    <button type="submit" class="btn btn-primary px-4 py-2">Confirm Schedule</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 </html>

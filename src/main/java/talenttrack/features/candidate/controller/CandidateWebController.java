@@ -70,11 +70,19 @@ public class CandidateWebController {
     }
 
     @PostMapping("/new")
-    public String createCandidate(@ModelAttribute("candidateRequest") CandidateRequest request) {
+    public String createCandidate(@ModelAttribute("candidateRequest") CandidateRequest request,
+                                  RedirectAttributes ra) {
         logger.info("[CandidateWebController] POST /candidates/new - Creating candidate: {}", request.getFullName());
-        candidateService.create(request);
-        logger.info("[CandidateWebController] Candidate created successfully");
-        return "redirect:/candidates";
+        try {
+            candidateService.create(request);
+            logger.info("[CandidateWebController] Candidate created successfully");
+            ra.addFlashAttribute("success", "Candidate created successfully.");
+            return "redirect:/candidates";
+        } catch (Exception e) {
+            logger.warn("[CandidateWebController] Failed to create candidate: {}", e.getMessage());
+            ra.addFlashAttribute("error", "Failed to create candidate. Please try again.");
+            return "redirect:/candidates/new";
+        }
     }
 
     @GetMapping("/{id}/edit")
@@ -96,10 +104,18 @@ public class CandidateWebController {
     }
 
     @PostMapping("/{id}/edit")
-    public String updateCandidate(@PathVariable Long id, @ModelAttribute("candidateRequest") CandidateRequest request) {
+    public String updateCandidate(@PathVariable Long id,
+                                  @ModelAttribute("candidateRequest") CandidateRequest request,
+                                  RedirectAttributes ra) {
         logger.info("[CandidateWebController] POST /candidates/{}/edit - Updating candidate", id);
-        candidateService.update(id, request);
-        logger.info("[CandidateWebController] Candidate {} updated successfully", id);
+        try {
+            candidateService.update(id, request);
+            logger.info("[CandidateWebController] Candidate {} updated successfully", id);
+            ra.addFlashAttribute("success", "Candidate updated successfully.");
+        } catch (Exception e) {
+            logger.warn("[CandidateWebController] Failed to update candidate {}: {}", id, e.getMessage());
+            ra.addFlashAttribute("error", "Failed to update candidate. Please try again.");
+        }
         return "redirect:/candidates/" + id;
     }
 

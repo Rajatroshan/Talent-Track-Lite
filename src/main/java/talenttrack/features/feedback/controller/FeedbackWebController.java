@@ -102,19 +102,26 @@ public class FeedbackWebController {
                                  Authentication auth,
                                  RedirectAttributes ra) {
         logger.info("[FeedbackWebController] POST /feedback/new - Submitting feedback for interview ID: {}", request.getInterviewId());
-        if (auth == null) {
-            ra.addFlashAttribute("error", "Please login to submit feedback.");
-            return "redirect:/login";
+        try {
+            if (auth == null) {
+                ra.addFlashAttribute("error", "Please login to submit feedback.");
+                return "redirect:/login";
+            }
+
+            String email = auth.getName();
+            Long givenById = userRepository.findByEmail(email)
+                    .map(user -> user.getId())
+                    .orElseThrow(() -> new IllegalStateException("Unable to resolve logged-in user."));
+
+            feedbackService.create(request, givenById);
+            logger.info("[FeedbackWebController] Feedback submitted successfully");
+            ra.addFlashAttribute("success", "Feedback submitted successfully.");
+            return "redirect:/feedback";
+        } catch (Exception e) {
+            logger.warn("[FeedbackWebController] Failed to submit feedback: {}", e.getMessage());
+            ra.addFlashAttribute("error", "Failed to submit feedback. Please try again.");
+            return "redirect:/feedback/new";
         }
-
-        String email = auth.getName();
-        Long givenById = userRepository.findByEmail(email)
-                .map(user -> user.getId())
-                .orElseThrow(() -> new IllegalStateException("Unable to resolve logged-in user."));
-
-        feedbackService.create(request, givenById);
-        logger.info("[FeedbackWebController] Feedback submitted successfully");
-        return "redirect:/feedback";
     }
 
     @GetMapping("/{id}/edit")
@@ -136,10 +143,18 @@ public class FeedbackWebController {
     }
 
     @PostMapping("/{id}/edit")
-    public String updateFeedback(@PathVariable Long id, @ModelAttribute("feedbackRequest") FeedbackRequest request) {
+    public String updateFeedback(@PathVariable Long id,
+                                 @ModelAttribute("feedbackRequest") FeedbackRequest request,
+                                 RedirectAttributes ra) {
         logger.info("[FeedbackWebController] POST /feedback/{}/edit - Updating feedback", id);
-        feedbackService.update(id, request);
-        logger.info("[FeedbackWebController] Feedback {} updated successfully", id);
+        try {
+            feedbackService.update(id, request);
+            logger.info("[FeedbackWebController] Feedback {} updated successfully", id);
+            ra.addFlashAttribute("success", "Feedback updated successfully.");
+        } catch (Exception e) {
+            logger.warn("[FeedbackWebController] Failed to update feedback {}: {}", id, e.getMessage());
+            ra.addFlashAttribute("error", "Failed to update feedback. Please try again.");
+        }
         return "redirect:/feedback/" + id;
     }
 

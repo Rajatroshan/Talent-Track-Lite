@@ -85,11 +85,19 @@ public class InterviewWebController {
     }
 
     @PostMapping("/new")
-    public String scheduleInterview(@ModelAttribute("interviewRequest") InterviewRequest request) {
+    public String scheduleInterview(@ModelAttribute("interviewRequest") InterviewRequest request,
+                                    RedirectAttributes ra) {
         logger.info("[InterviewWebController] POST /interviews/new - Scheduling interview for application ID: {}", request.getApplicationId());
-        interviewService.schedule(request);
-        logger.info("[InterviewWebController] Interview scheduled successfully");
-        return "redirect:/interviews";
+        try {
+            interviewService.schedule(request);
+            logger.info("[InterviewWebController] Interview scheduled successfully");
+            ra.addFlashAttribute("success", "Interview scheduled successfully.");
+            return "redirect:/interviews";
+        } catch (Exception e) {
+            logger.warn("[InterviewWebController] Failed to schedule interview: {}", e.getMessage());
+            ra.addFlashAttribute("error", "Failed to schedule interview. Please try again.");
+            return "redirect:/interviews/new";
+        }
     }
 
     @GetMapping("/{id}/edit")
@@ -114,10 +122,18 @@ public class InterviewWebController {
     }
 
     @PostMapping("/{id}/edit")
-    public String updateInterview(@PathVariable Long id, @ModelAttribute("interviewRequest") InterviewRequest request) {
+    public String updateInterview(@PathVariable Long id,
+                                  @ModelAttribute("interviewRequest") InterviewRequest request,
+                                  RedirectAttributes ra) {
         logger.info("[InterviewWebController] POST /interviews/{}/edit - Updating interview", id);
-        interviewService.update(id, request);
-        logger.info("[InterviewWebController] Interview {} updated successfully", id);
+        try {
+            interviewService.update(id, request);
+            logger.info("[InterviewWebController] Interview {} updated successfully", id);
+            ra.addFlashAttribute("success", "Interview updated successfully.");
+        } catch (Exception e) {
+            logger.warn("[InterviewWebController] Failed to update interview {}: {}", id, e.getMessage());
+            ra.addFlashAttribute("error", "Failed to update interview. Please try again.");
+        }
         return "redirect:/interviews/" + id;
     }
 
