@@ -1,7 +1,5 @@
 package talenttrack.features.application.controller;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
@@ -51,7 +49,7 @@ public class ApplicationWebController {
     public String applications(Model model, Authentication auth,
                                @RequestParam(required = false) String status,
                                @RequestParam(defaultValue = "0") int page,
-                               @RequestParam(defaultValue = "10") int size) {
+                               @RequestParam(defaultValue = "6") int size) {
         setupLayout(model, auth, "Applications — TalentTrack Lite", "pages/applications :: content");
 
         ApplicationStatus appStatus = null;

@@ -51,7 +51,7 @@ public class InterviewWebController {
     public String interviews(Model model, Authentication auth,
                              @RequestParam(required = false) String status,
                              @RequestParam(defaultValue = "0") int page,
-                             @RequestParam(defaultValue = "10") int size) {
+                             @RequestParam(defaultValue = "6") int size) {
         setupLayout(model, auth, "Interviews — TalentTrack Lite", "pages/interviews :: content");
 
         InterviewStatus intStatus = null;

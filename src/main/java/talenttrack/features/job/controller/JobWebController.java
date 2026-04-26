@@ -47,7 +47,7 @@ public class JobWebController {
                        @RequestParam(required = false) String status,
                        @RequestParam(required = false) String department,
                        @RequestParam(defaultValue = "0") int page,
-                       @RequestParam(defaultValue = "10") int size) {
+                       @RequestParam(defaultValue = "6") int size) {
 
         setupLayout(model, auth, "Jobs — TalentTrack Lite", "pages/jobs :: content");
 
@@ -62,6 +62,7 @@ public class JobWebController {
         model.addAttribute("jobs", result.getContent());
         model.addAttribute("currentPage", result.getPage());
         model.addAttribute("totalPages", result.getTotalPages());
+        model.addAttribute("totalElements", result.getTotalElements());
         model.addAttribute("keyword", keyword);
         model.addAttribute("statusFilter", status);
         model.addAttribute("departmentFilter", department);

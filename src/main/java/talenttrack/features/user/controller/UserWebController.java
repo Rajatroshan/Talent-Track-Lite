@@ -51,7 +51,7 @@ public class UserWebController {
                         @RequestParam(required = false) String role,
                         @RequestParam(required = false) String status,
                         @RequestParam(defaultValue = "0") int page,
-                        @RequestParam(defaultValue = "10") int size) {
+                        @RequestParam(defaultValue = "6") int size) {
 
         logger.info("[UserWebController] GET /users - Fetching users with filters (page: {}, size: {}, name: {}, email: {}, role: {}, status: {})",
                 page, size, name, email, role, status);

@@ -80,14 +80,14 @@
             <nav>
                 <ul class="pagination pagination-sm mb-0">
                     <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
-                        <a class="page-link" th:href="@{/candidates(page=${currentPage - 1}, size=10, name=${nameFilter}, skill=${skillFilter})}">Previous</a>
+                        <a class="page-link" th:href="@{/candidates(page=${currentPage - 1}, size=6, name=${nameFilter}, skill=${skillFilter})}">Previous</a>
                     </li>
                     <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
                         th:classappend="${i == currentPage} ? 'active'">
-                        <a class="page-link" th:href="@{/candidates(page=${i}, size=10, name=${nameFilter}, skill=${skillFilter})}" th:text="${i + 1}">1</a>
+                        <a class="page-link" th:href="@{/candidates(page=${i}, size=6, name=${nameFilter}, skill=${skillFilter})}" th:text="${i + 1}">1</a>
                     </li>
                     <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
-                        <a class="page-link" th:href="@{/candidates(page=${currentPage + 1}, size=10, name=${nameFilter}, skill=${skillFilter})}">Next</a>
+                        <a class="page-link" th:href="@{/candidates(page=${currentPage + 1}, size=6, name=${nameFilter}, skill=${skillFilter})}">Next</a>
                     </li>
                 </ul>
             </nav>

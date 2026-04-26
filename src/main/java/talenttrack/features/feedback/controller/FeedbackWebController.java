@@ -1,5 +1,7 @@
 package talenttrack.features.feedback.controller;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
@@ -16,7 +18,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import java.util.List;
 
 import lombok.RequiredArgsConstructor;
 import talenttrack.features.feedback.service.FeedbackService;
@@ -49,7 +50,7 @@ public class FeedbackWebController {
     public String feedback(Model model, Authentication auth,
                            @RequestParam(required = false) String verdict,
                            @RequestParam(defaultValue = "0") int page,
-                           @RequestParam(defaultValue = "10") int size) {
+                           @RequestParam(defaultValue = "6") int size) {
         setupLayout(model, auth, "Feedback — TalentTrack Lite", "pages/feedback :: content");
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
