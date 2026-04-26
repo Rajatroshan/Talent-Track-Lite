@@ -98,10 +98,20 @@ public class FeedbackWebController {
     }
 
     @PostMapping("/new")
-    public String submitFeedback(@ModelAttribute("feedbackRequest") FeedbackRequest request, Authentication auth) {
+    public String submitFeedback(@ModelAttribute("feedbackRequest") FeedbackRequest request,
+                                 Authentication auth,
+                                 RedirectAttributes ra) {
         logger.info("[FeedbackWebController] POST /feedback/new - Submitting feedback for interview ID: {}", request.getInterviewId());
+        if (auth == null) {
+            ra.addFlashAttribute("error", "Please login to submit feedback.");
+            return "redirect:/login";
+        }
+
         String email = auth.getName();
-        Long givenById = userRepository.findByEmail(email).get().getId();
+        Long givenById = userRepository.findByEmail(email)
+                .map(user -> user.getId())
+                .orElseThrow(() -> new IllegalStateException("Unable to resolve logged-in user."));
+
         feedbackService.create(request, givenById);
         logger.info("[FeedbackWebController] Feedback submitted successfully");
         return "redirect:/feedback";
@@ -142,7 +152,7 @@ public class FeedbackWebController {
             ra.addFlashAttribute("success", "Feedback deleted successfully.");
         } catch (Exception e) {
             logger.warn("[FeedbackWebController] Failed to delete feedback {}: {}", id, e.getMessage());
-            ra.addFlashAttribute("error", "Failed to delete feedback: " + e.getMessage());
+            ra.addFlashAttribute("error", "Failed to delete feedback. Please try again.");
         }
         return "redirect:/feedback";
     }

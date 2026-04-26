@@ -130,7 +130,7 @@ public class InterviewWebController {
             ra.addFlashAttribute("success", "Interview deleted successfully.");
         } catch (Exception e) {
             logger.warn("[InterviewWebController] Failed to delete interview {}: {}", id, e.getMessage());
-            ra.addFlashAttribute("error", "Failed to delete interview: " + e.getMessage());
+            ra.addFlashAttribute("error", "Failed to delete interview. Please try again.");
         }
         return "redirect:/interviews";
     }

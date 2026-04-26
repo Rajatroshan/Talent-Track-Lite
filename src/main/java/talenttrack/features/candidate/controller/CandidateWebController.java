@@ -112,7 +112,7 @@ public class CandidateWebController {
             ra.addFlashAttribute("success", "Candidate deleted successfully.");
         } catch (Exception e) {
             logger.warn("[CandidateWebController] Failed to delete candidate {}: {}", id, e.getMessage());
-            ra.addFlashAttribute("error", "Failed to delete candidate: " + e.getMessage());
+            ra.addFlashAttribute("error", "Failed to delete candidate. Please try again.");
         }
         return "redirect:/candidates";
     }

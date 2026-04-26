@@ -131,7 +131,7 @@ public class ApplicationWebController {
             ra.addFlashAttribute("success", "Application deleted successfully.");
         } catch (Exception e) {
             logger.warn("[ApplicationWebController] Failed to delete application {}: {}", id, e.getMessage());
-            ra.addFlashAttribute("error", "Failed to delete application: " + e.getMessage());
+            ra.addFlashAttribute("error", "Failed to delete application. Please try again.");
         }
         return "redirect:/applications";
     }

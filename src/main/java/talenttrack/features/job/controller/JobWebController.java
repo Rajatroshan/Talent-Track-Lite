@@ -126,7 +126,7 @@ public class JobWebController {
             ra.addFlashAttribute("success", "Job deleted successfully.");
         } catch (Exception e) {
             logger.warn("[JobWebController] Failed to delete job {}: {}", id, e.getMessage());
-            ra.addFlashAttribute("error", "Failed to delete job: " + e.getMessage());
+            ra.addFlashAttribute("error", "Failed to delete job. Please try again.");
         }
         return "redirect:/jobs";
     }

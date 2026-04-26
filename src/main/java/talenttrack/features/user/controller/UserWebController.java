@@ -120,7 +120,7 @@ public class UserWebController {
             ra.addFlashAttribute("success", "User updated successfully.");
         } catch (Exception e) {
             logger.warn("[UserWebController] Failed to update user {}: {}", id, e.getMessage());
-            ra.addFlashAttribute("error", "Failed to update user: " + e.getMessage());
+            ra.addFlashAttribute("error", "Failed to update user. Please try again.");
         }
         return "redirect:/users/" + id;
     }
@@ -151,7 +151,7 @@ public class UserWebController {
             ra.addFlashAttribute("success", "User deactivated successfully.");
         } catch (Exception e) {
             logger.warn("[UserWebController] Failed to delete user {}: {}", id, e.getMessage());
-            ra.addFlashAttribute("error", "Failed to delete user: " + e.getMessage());
+            ra.addFlashAttribute("error", "Failed to delete user. Please try again.");
         }
         return "redirect:/users";
     }
