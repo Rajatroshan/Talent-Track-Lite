@@ -1,7 +1,5 @@
 package talenttrack.features.application.controller;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
@@ -27,6 +25,7 @@ import talenttrack.features.user.repository.UserRepository;
 import talenttrack.shared.dto.ApplicationRequest;
 import talenttrack.shared.dto.ApplicationResponse;
 import talenttrack.shared.dto.PagedResponse;
+import talenttrack.shared.exception.DuplicateResourceException;
 import talenttrack.shared.model.enums.ApplicationStatus;
 
 /**
@@ -51,7 +50,7 @@ public class ApplicationWebController {
     public String applications(Model model, Authentication auth,
                                @RequestParam(required = false) String status,
                                @RequestParam(defaultValue = "0") int page,
-                               @RequestParam(defaultValue = "10") int size) {
+                               @RequestParam(defaultValue = "6") int size) {
         setupLayout(model, auth, "Applications — TalentTrack Lite", "pages/applications :: content");
 
         ApplicationStatus appStatus = null;
@@ -83,11 +82,24 @@ public class ApplicationWebController {
     }
 
     @PostMapping("/new")
-    public String createApplication(@ModelAttribute("applicationRequest") ApplicationRequest request) {
+    public String createApplication(@ModelAttribute("applicationRequest") ApplicationRequest request,
+                                   RedirectAttributes ra) {
         logger.info("[ApplicationWebController] POST /applications/new - Creating application for Job ID: {}, Candidate ID: {}", request.getJobId(), request.getCandidateId());
-        applicationService.create(request);
-        logger.info("[ApplicationWebController] Application created successfully");
-        return "redirect:/applications";
+
+        try {
+            applicationService.create(request);
+            logger.info("[ApplicationWebController] Application created successfully");
+            ra.addFlashAttribute("success", "Application created successfully.");
+            return "redirect:/applications";
+        } catch (DuplicateResourceException e) {
+            logger.warn("[ApplicationWebController] Duplicate application submission: {}", e.getMessage());
+            ra.addFlashAttribute("error", "Candidate has already applied to this job.");
+            return "redirect:/applications/new";
+        } catch (IllegalStateException e) {
+            logger.warn("[ApplicationWebController] Invalid application submission: {}", e.getMessage());
+            ra.addFlashAttribute("error", e.getMessage());
+            return "redirect:/applications/new";
+        }
     }
 
     @GetMapping("/{id}/edit")
@@ -108,19 +120,34 @@ public class ApplicationWebController {
     }
 
     @PostMapping("/{id}/edit")
-    public String updateApplication(@PathVariable Long id, @ModelAttribute("applicationRequest") ApplicationRequest request) {
+    public String updateApplication(@PathVariable Long id,
+                                   @ModelAttribute("applicationRequest") ApplicationRequest request,
+                                   RedirectAttributes ra) {
         logger.info("[ApplicationWebController] POST /applications/{}/edit - Updating application", id);
-        applicationService.update(id, request);
-        logger.info("[ApplicationWebController] Application {} updated successfully", id);
+        try {
+            applicationService.update(id, request);
+            logger.info("[ApplicationWebController] Application {} updated successfully", id);
+            ra.addFlashAttribute("success", "Application updated successfully.");
+        } catch (Exception e) {
+            logger.warn("[ApplicationWebController] Failed to update application {}: {}", id, e.getMessage());
+            ra.addFlashAttribute("error", "Failed to update application. Please try again.");
+        }
         return "redirect:/applications/" + id;
     }
 
     @PostMapping("/{id}/status")
     public String updateApplicationStatus(@PathVariable Long id,
-                                          @RequestParam ApplicationStatus status) {
+                                          @RequestParam ApplicationStatus status,
+                                          RedirectAttributes ra) {
         logger.info("[ApplicationWebController] POST /applications/{}/status - Updating status to: {}", id, status);
-        applicationService.updateStatus(id, status);
-        logger.info("[ApplicationWebController] Application {} status updated to: {}", id, status);
+        try {
+            applicationService.updateStatus(id, status);
+            logger.info("[ApplicationWebController] Application {} status updated to: {}", id, status);
+            ra.addFlashAttribute("success", "Application status updated successfully.");
+        } catch (Exception e) {
+            logger.warn("[ApplicationWebController] Failed to update application {} status: {}", id, e.getMessage());
+            ra.addFlashAttribute("error", "Failed to update application status. Please try again.");
+        }
         return "redirect:/applications";
     }
 
@@ -133,7 +160,7 @@ public class ApplicationWebController {
             ra.addFlashAttribute("success", "Application deleted successfully.");
         } catch (Exception e) {
             logger.warn("[ApplicationWebController] Failed to delete application {}: {}", id, e.getMessage());
-            ra.addFlashAttribute("error", "Failed to delete application: " + e.getMessage());
+            ra.addFlashAttribute("error", "Failed to delete application. Please try again.");
         }
         return "redirect:/applications";
     }

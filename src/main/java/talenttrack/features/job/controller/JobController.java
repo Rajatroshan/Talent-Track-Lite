@@ -58,7 +58,7 @@ public class JobController {
             @Parameter(description = "Filter by location") @RequestParam(required = false) String location,
             @Parameter(description = "Filter by recruiter ID") @RequestParam(required = false) Long recruiterId,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "6") int size,
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "DESC") String direction) {
 

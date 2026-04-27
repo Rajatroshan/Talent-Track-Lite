@@ -57,7 +57,7 @@ public class AuthWebController {
             return "redirect:/login";
         } catch (Exception e) {
             logger.warn("[AuthWebController] Registration failed for {}: {}", request.getEmail(), e.getMessage());
-            ra.addFlashAttribute("error", "Registration failed: " + e.getMessage());
+            ra.addFlashAttribute("error", "Registration failed. Please check your details and try again.");
             return "redirect:/register";
         }
     }

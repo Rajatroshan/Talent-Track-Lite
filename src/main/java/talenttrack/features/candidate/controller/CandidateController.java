@@ -52,7 +52,7 @@ public class CandidateController {
             @Parameter(description = "Search by email") @RequestParam(required = false) String email,
             @Parameter(description = "Search by skill keyword") @RequestParam(required = false) String skill,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "6") int size,
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "DESC") String direction) {
 
