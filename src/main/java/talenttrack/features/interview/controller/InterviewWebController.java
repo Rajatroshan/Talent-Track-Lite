@@ -1,5 +1,8 @@
 package talenttrack.features.interview.controller;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
@@ -36,6 +39,7 @@ import talenttrack.shared.model.enums.InterviewStatus;
 @RequiredArgsConstructor
 public class InterviewWebController {
     private static final Logger logger = LoggerFactory.getLogger(InterviewWebController.class);
+    private static final DateTimeFormatter DATETIME_LOCAL_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
     private final InterviewService interviewService;
     private final ApplicationService applicationService;
@@ -81,6 +85,7 @@ public class InterviewWebController {
         var interviewerRole = appRoleRepository.findByName("INTERVIEWER")
                 .orElseThrow(() -> new IllegalArgumentException("INTERVIEWER role not found"));
         model.addAttribute("interviewers", userService.getUsersByRole(interviewerRole));
+        model.addAttribute("minInterviewDateTime", LocalDateTime.now().truncatedTo(java.time.temporal.ChronoUnit.MINUTES).format(DATETIME_LOCAL_FORMATTER));
         return "layouts/main";
     }
 
@@ -95,7 +100,7 @@ public class InterviewWebController {
             return "redirect:/interviews";
         } catch (Exception e) {
             logger.warn("[InterviewWebController] Failed to schedule interview: {}", e.getMessage());
-            ra.addFlashAttribute("error", "Failed to schedule interview. Please try again.");
+            ra.addFlashAttribute("error", e.getMessage());
             return "redirect:/interviews/new";
         }
     }
@@ -118,6 +123,7 @@ public class InterviewWebController {
         var interviewerRole = appRoleRepository.findByName("INTERVIEWER")
                 .orElseThrow(() -> new IllegalArgumentException("INTERVIEWER role not found"));
         model.addAttribute("interviewers", userService.getUsersByRole(interviewerRole));
+        model.addAttribute("minInterviewDateTime", LocalDateTime.now().truncatedTo(java.time.temporal.ChronoUnit.MINUTES).format(DATETIME_LOCAL_FORMATTER));
         return "layouts/main";
     }
 
@@ -132,21 +138,21 @@ public class InterviewWebController {
             ra.addFlashAttribute("success", "Interview updated successfully.");
         } catch (Exception e) {
             logger.warn("[InterviewWebController] Failed to update interview {}: {}", id, e.getMessage());
-            ra.addFlashAttribute("error", "Failed to update interview. Please try again.");
+            ra.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/interviews/" + id;
     }
 
     @PostMapping("/{id}/delete")
     public String deleteInterview(@PathVariable Long id, RedirectAttributes ra) {
-        logger.info("[InterviewWebController] POST /interviews/{}/delete - Deleting interview", id);
+        logger.info("[InterviewWebController] POST /interviews/{}/delete - Cancelling interview", id);
         try {
             interviewService.delete(id);
-            logger.info("[InterviewWebController] Interview {} deleted successfully", id);
-            ra.addFlashAttribute("success", "Interview deleted successfully.");
+            logger.info("[InterviewWebController] Interview {} cancelled successfully", id);
+            ra.addFlashAttribute("success", "Interview cancelled successfully.");
         } catch (Exception e) {
-            logger.warn("[InterviewWebController] Failed to delete interview {}: {}", id, e.getMessage());
-            ra.addFlashAttribute("error", "Failed to delete interview. Please try again.");
+            logger.warn("[InterviewWebController] Failed to cancel interview {}: {}", id, e.getMessage());
+            ra.addFlashAttribute("error", "Failed to cancel interview. Please try again.");
         }
         return "redirect:/interviews";
     }

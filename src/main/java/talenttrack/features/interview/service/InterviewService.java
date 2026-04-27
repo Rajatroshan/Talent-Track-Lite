@@ -1,8 +1,9 @@
 package talenttrack.features.interview.service;
 
 import java.time.LocalDateTime;
-import java.util.List;
+import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.slf4j.Logger;
@@ -45,14 +46,46 @@ public class InterviewService {
         User interviewer = userRepository.findById(request.getInterviewerId())
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", request.getInterviewerId()));
 
+        LocalDateTime minimumAllowedDateTime = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
+        if (request.getScheduledAt().isBefore(minimumAllowedDateTime)) {
+            throw new IllegalArgumentException("Interview date and time must be present or future.");
+        }
+
+        List<Interview> existingInterviewsForCandidate = interviewRepository.findByCandidateId(application.getCandidate().getId());
+
+        // Same candidate + same job is never allowed again, even if an earlier interview was cancelled.
+        boolean sameJobAlreadyScheduled = existingInterviewsForCandidate.stream()
+            .anyMatch(i -> i.getApplication().getJob().getId().equals(application.getJob().getId()));
+        if (sameJobAlreadyScheduled) {
+            logger.warn("[InterviewService] Candidate {} already has an interview for job {}", 
+                application.getCandidate().getId(), application.getJob().getId());
+            throw new IllegalStateException("This candidate already has an interview scheduled for the same job role.");
+        }
+
+        // Different jobs are allowed, but the date/time must not clash with another interview for the same candidate.
+        boolean sameDateTimeExists = existingInterviewsForCandidate.stream()
+            .filter(i -> i.getStatus() != InterviewStatus.CANCELLED)
+            .anyMatch(i -> i.getScheduledAt().equals(request.getScheduledAt()));
+
+        if (sameDateTimeExists) {
+            logger.warn("[InterviewService] Candidate {} already has another interview at {}", 
+                application.getCandidate().getId(), request.getScheduledAt());
+            throw new IllegalStateException("This candidate already has another interview at the same date and time. Please choose a different slot.");
+        }
+
+        int round = 1;
+        if (request.getRound() != null) {
+            round = request.getRound();
+        }
+
         Interview interview = Interview.builder()
-                .application(application)
-                .interviewer(interviewer)
-                .scheduledAt(request.getScheduledAt())
-                .round(request.getRound() != null ? request.getRound() : 1)
-                .status(InterviewStatus.SCHEDULED)
-                .googleMeetLink(request.getGoogleMeetLink())
-                .build();
+            .application(application)
+            .interviewer(interviewer)
+            .scheduledAt(request.getScheduledAt())
+            .round(round)
+            .status(InterviewStatus.SCHEDULED)
+            .googleMeetLink(request.getGoogleMeetLink())
+            .build();
 
         // Update application status to INTERVIEWING when interview is scheduled
         application.setStatus(talenttrack.shared.model.enums.ApplicationStatus.INTERVIEWING);
@@ -128,6 +161,11 @@ public class InterviewService {
         User interviewer = userRepository.findById(request.getInterviewerId())
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", request.getInterviewerId()));
 
+        LocalDateTime minimumAllowedDateTime = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
+        if (request.getScheduledAt().isBefore(minimumAllowedDateTime)) {
+            throw new IllegalArgumentException("Interview date and time must be present or future.");
+        }
+
         // Track changed fields for notification
         Map<String, Map<String, String>> changedFields = new HashMap<>();
 
@@ -149,7 +187,11 @@ public class InterviewService {
         interview.setApplication(application);
         interview.setInterviewer(interviewer);
         interview.setScheduledAt(request.getScheduledAt());
-        interview.setRound(request.getRound() != null ? request.getRound() : 1);
+        int round = 1;
+        if (request.getRound() != null) {
+            round = request.getRound();
+        }
+        interview.setRound(round);
         interview.setGoogleMeetLink(request.getGoogleMeetLink());
 
         Interview updatedInterview = interviewRepository.save(interview);
@@ -179,6 +221,9 @@ public class InterviewService {
     public void delete(Long id) {
         Interview interview = interviewRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Interview", "id", id));
-        interviewRepository.delete(interview);
+
+        // Preserve interview history and keep duplicate checks effective.
+        interview.setStatus(InterviewStatus.CANCELLED);
+        interviewRepository.save(interview);
     }
 }

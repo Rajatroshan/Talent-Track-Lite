@@ -170,15 +170,37 @@ public class UserService {
 
         user.setFullName(request.getFullName());
         user.setEmail(request.getEmail());
+        String plainPassword = null;
+        boolean passwordChanged = false;
+        
         if (request.getPassword() != null && !request.getPassword().isEmpty()) {
-            user.setPassword(passwordEncoder.encode(request.getPassword()));
+            plainPassword = request.getPassword();
+            user.setPassword(passwordEncoder.encode(plainPassword));
+            passwordChanged = true;
         }
 
         AppRole role = appRoleRepository.findByName(request.getRole())
                 .orElseThrow(() -> new ResourceNotFoundException("Role", "name", request.getRole()));
         user.setRole(role);
 
-        return UserResponse.fromEntity(userRepository.save(user));
+        User updatedUser = userRepository.save(user);
+        
+        // Send update notification email if password was changed
+        if (passwordChanged && plainPassword != null) {
+            try {
+                logger.info("[UserService] Sending update email for user: {}", updatedUser.getEmail());
+                if ("ADMIN".equals(updatedUser.getRole().getName())) {
+                    userRegistrationNotificationService.sendAdminWelcomeEmail(updatedUser, plainPassword);
+                } else {
+                    userRegistrationNotificationService.sendRegistrationEmail(updatedUser, plainPassword);
+                }
+            } catch (Exception e) {
+                logger.error("[UserService] Failed to send update email for user: {} - {}", updatedUser.getEmail(), e.getMessage());
+                // Don't fail the user update if email sending fails
+            }
+        }
+
+        return UserResponse.fromEntity(updatedUser);
     }
 
     public void toggleUserStatus(Long userId) {

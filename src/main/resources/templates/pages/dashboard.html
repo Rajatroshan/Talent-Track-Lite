@@ -13,48 +13,56 @@
     <!-- Stat Cards Row -->
     <div class="row g-3 mb-4">
         <div class="col-lg-3 col-md-6">
-            <div class="stat-card">
-                <div>
-                    <div class="stat-label">Total Jobs</div>
-                    <div class="stat-value" th:text="${totalJobs} ?: '0'">5</div>
+            <a href="/jobs" style="text-decoration: none; cursor: pointer;">
+                <div class="stat-card" style="transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 16px rgba(0,0,0,0.15)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                    <div>
+                        <div class="stat-label">Total Jobs</div>
+                        <div class="stat-value" th:text="${totalJobs} ?: '0'">5</div>
+                    </div>
+                    <div class="stat-icon purple">
+                        <i class="bi bi-briefcase-fill"></i>
+                    </div>
                 </div>
-                <div class="stat-icon purple">
-                    <i class="bi bi-briefcase-fill"></i>
-                </div>
-            </div>
+            </a>
         </div>
         <div class="col-lg-3 col-md-6">
-            <div class="stat-card">
-                <div>
-                    <div class="stat-label">Total Candidates</div>
-                    <div class="stat-value" th:text="${totalCandidates} ?: '0'">6</div>
+            <a href="/candidates" style="text-decoration: none; cursor: pointer;">
+                <div class="stat-card" style="transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 16px rgba(0,0,0,0.15)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                    <div>
+                        <div class="stat-label">Total Candidates</div>
+                        <div class="stat-value" th:text="${totalCandidates} ?: '0'">6</div>
+                    </div>
+                    <div class="stat-icon green">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
                 </div>
-                <div class="stat-icon green">
-                    <i class="bi bi-people-fill"></i>
-                </div>
-            </div>
+            </a>
         </div>
         <div class="col-lg-3 col-md-6">
-            <div class="stat-card">
-                <div>
-                    <div class="stat-label">Applications</div>
-                    <div class="stat-value" th:text="${totalApplications} ?: '0'">7</div>
+            <a href="/applications" style="text-decoration: none; cursor: pointer;">
+                <div class="stat-card" style="transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 16px rgba(0,0,0,0.15)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                    <div>
+                        <div class="stat-label">Applications</div>
+                        <div class="stat-value" th:text="${totalApplications} ?: '0'">7</div>
+                    </div>
+                    <div class="stat-icon blue">
+                        <i class="bi bi-file-earmark-text-fill"></i>
+                    </div>
                 </div>
-                <div class="stat-icon blue">
-                    <i class="bi bi-file-earmark-text-fill"></i>
-                </div>
-            </div>
+            </a>
         </div>
         <div class="col-lg-3 col-md-6">
-            <div class="stat-card">
-                <div>
-                    <div class="stat-label">Interviews Today</div>
-                    <div class="stat-value" th:text="${interviewsToday} ?: '0'">0</div>
+            <a href="/interviews" style="text-decoration: none; cursor: pointer;">
+                <div class="stat-card" style="transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 16px rgba(0,0,0,0.15)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                    <div>
+                        <div class="stat-label">Interviews Today</div>
+                        <div class="stat-value" th:text="${interviewsToday} ?: '0'">0</div>
+                    </div>
+                    <div class="stat-icon orange">
+                        <i class="bi bi-calendar-event-fill"></i>
+                    </div>
                 </div>
-                <div class="stat-icon orange">
-                    <i class="bi bi-calendar-event-fill"></i>
-                </div>
-            </div>
+            </a>
         </div>
     </div>
 
@@ -65,29 +73,40 @@
         </div>
         <div class="content-card-body">
             <div class="status-overview">
-                <div class="status-item applied">
-                    <span class="status-count" th:text="${appliedCount} ?: '0'">1</span>
-                    <div class="status-label">Applied</div>
-                </div>
-                <div class="status-item shortlisted">
-                    <span class="status-count" th:text="${shortlistedCount} ?: '0'">2</span>
-                    <div class="status-label">Shortlisted</div>
-                </div>
-                <div class="status-item interview">
-                    <span class="status-count" th:text="${interviewingCount} ?: '0'">2</span>
-                    <div class="status-label">Interview</div>
-                </div>
-                <div class="status-item selected">
-                    <span class="status-count" th:text="${offeredCount} ?: '0'">1</span>
-                    <div class="status-label">Offered</div>
-                </div>
-                <div class="status-item selected">
-                    <span class="status-count" th:text="${hiredCount} ?: '0'">0</span>
-                    <div class="status-label">Hired</div>
-                </div>
-                <div class="status-item rejected">
-                    <span class="status-count" th:text="${rejectedCount} ?: '0'">1</span>
-                    <div class="status-label">Rejected</div>
+                <a href="/applications?status=APPLIED" style="text-decoration: none;">
+                    <div class="status-item applied" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        <span class="status-count" th:text="${appliedCount} ?: '0'">1</span>
+                        <div class="status-label">Applied</div>
+                    </div>
+                </a>
+                <a href="/applications?status=SHORTLISTED" style="text-decoration: none;">
+                    <div class="status-item shortlisted" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        <span class="status-count" th:text="${shortlistedCount} ?: '0'">2</span>
+                        <div class="status-label">Shortlisted</div>
+                    </div>
+                </a>
+                <a href="/applications?status=INTERVIEWING" style="text-decoration: none;">
+                    <div class="status-item interview" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        <span class="status-count" th:text="${interviewingCount} ?: '0'">2</span>
+                        <div class="status-label">Interview</div>
+                    </div>
+                </a>
+                <a href="/applications?status=OFFERED" style="text-decoration: none;">
+                    <div class="status-item selected" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        <span class="status-count" th:text="${offeredCount} ?: '0'">1</span>
+                        <div class="status-label">Offered</div>
+                    </div>
+                </a>
+                <a href="/applications?status=HIRED" style="text-decoration: none;">
+                    <div class="status-item selected" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        <span class="status-count" th:text="${hiredCount} ?: '0'">0</span>
+                        <div class="status-label">Hired</div>
+                    </div>
+                </a>
+                <a href="/applications?status=REJECTED" style="text-decoration: none;">
+                    <div class="status-item rejected" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        <span class="status-count" th:text="${rejectedCount} ?: '0'">1</span>
+                        <div class="status-label">Rejected</div>
                 </div>
             </div>
         </div>
