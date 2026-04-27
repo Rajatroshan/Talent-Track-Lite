@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Scheduled - TalentTrack</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 0;
+        }
+
+        .email-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .email-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .email-header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .email-content {
+            padding: 30px 20px;
+        }
+
+        .email-content h2 {
+            color: #667eea;
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .info-box {
+            background-color: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .interview-details {
+            background-color: #e7f3ff;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        table.details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        table.details-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        table.details-table td:first-child {
+            font-weight: 600;
+            color: #667eea;
+            width: 40%;
+        }
+
+        .meet-link-box {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .meet-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e72 100%);
+            color: white;
+            padding: 15px 40px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        .button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+
+        .interviewer-info {
+            background-color: #f0f7ff;
+            border: 1px solid #b8daff;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .email-footer {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+        }
+
+        .email-footer p {
+            margin: 5px 0;
+        }
+
+        .email-footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .interview-round {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .countdown {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 600px) {
+            .email-container {
+                margin: 0;
+                border-radius: 0;
+            }
+
+            .button, .meet-button {
+                display: block;
+                text-align: center;
+                width: 90%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="email-header">
+            <h1>Interview Scheduled!</h1>
+            <p>Your interview has been confirmed</p>
+        </div>
+
+        <div class="email-content">
+            <h2>Hello <span th:text="${recipientName}">Person</span>,</h2>
+
+            <p>Great news! Your interview has been scheduled. Please find the details below:</p>
+
+            <div class="interview-details">
+                <strong style="font-size: 16px;">Interview Details</strong>
+                <table class="details-table">
+                    <tr>
+                        <td>Position:</td>
+                        <td th:text="${jobTitle}">Software Engineer</td>
+                    </tr>
+                    <tr>
+                        <td>Candidate:</td>
+                        <td th:text="${candidateName}">John Doe</td>
+                    </tr>
+                    <tr>
+                        <td>Interview Date:</td>
+                        <td th:text="${interviewDate}">January 20, 2024</td>
+                    </tr>
+                    <tr>
+                        <td>Interview Time:</td>
+                        <td th:text="${interviewTime}">10:00 AM - 11:00 AM IST</td>
+                    </tr>
+                    <tr>
+                        <td>Interview Type:</td>
+                        <td><span th:text="${interviewType}">Technical Round</span></td>
+                    </tr>
+                    <tr>
+                        <td>Round:</td>
+                        <td><span class="interview-round" th:text="'Round ' + ${interviewRound}">Round 1</span></td>
+                    </tr>
+                </table>
+
+                <div th:if="${googleMeetLink}" class="meet-link-box">
+                    <strong>📞 Google Meet Link Available</strong><br/>
+                    <p style="margin: 10px 0 0 0; font-size: 14px;">Join the interview via Google Meet:</p>
+                    <a href="#" th:href="${googleMeetLink}" class="meet-button">Join Google Meet</a>
+                </div>
+                <div th:unless="${googleMeetLink}" class="info-box">
+                    <strong>ℹ️ Meeting Link</strong><br/>
+                    The meeting link will be shared with you separately or mentioned by your interviewer.
+                </div>
+            </div>
+
+            <div class="interviewer-info">
+                <strong>Interviewer Information:</strong>
+                <table class="details-table">
+                    <tr>
+                        <td>Name:</td>
+                        <td th:text="${interviewerName}">Interviewer Name</td>
+                    </tr>
+                    <tr>
+                        <td>Email:</td>
+                        <td th:text="${interviewerEmail}">interviewer@example.com</td>
+                    </tr>
+                    <tr th:if="${interviewerPhone}">
+                        <td>Contact:</td>
+                        <td th:text="${interviewerPhone}">+1-987-654-3210</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="info-box">
+                <strong>Preparation Tips:</strong>
+                <ul>
+                    <li>Join the meeting 5 minutes early</li>
+                    <li>Ensure your internet connection is stable</li>
+                    <li>Use a quiet and well-lit location</li>
+                    <li>Have a copy of your resume and portfolio ready</li>
+                    <li>Test your camera and microphone before the interview</li>
+                </ul>
+            </div>
+
+            <p th:if="${additionalNotes}"><strong>Additional Notes:</strong><br/>
+            <span th:text="${additionalNotes}"></span></p>
+
+            <p><strong>Can't make it?</strong> Please notify the recruiter as soon as possible if you need to reschedule.</p>
+
+            <p>Best regards,<br/>
+            <strong>The TalentTrack Team</strong></p>
+        </div>
+
+        <div class="email-footer">
+            <p><strong>TalentTrack - Recruitment Made Simple</strong></p>
+            <p>For support, please email us at <a th:href="'mailto:' + ${supportEmail}" th:text="${supportEmail}">support@talenttrack.com</a></p>
+            <p>© 2024 TalentTrack. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

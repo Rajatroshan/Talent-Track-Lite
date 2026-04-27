@@ -2,7 +2,11 @@ package talenttrack.features.interview.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -20,15 +24,19 @@ import talenttrack.shared.dto.InterviewResponse;
 import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.exception.ResourceNotFoundException;
 import talenttrack.shared.model.enums.InterviewStatus;
+import talenttrack.shared.notification.InterviewNotificationService;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class InterviewService {
 
+    private static final Logger logger = LoggerFactory.getLogger(InterviewService.class);
+
     private final InterviewRepository interviewRepository;
     private final ApplicationRepository applicationRepository;
     private final UserRepository userRepository;
+    private final InterviewNotificationService interviewNotificationService;
 
     public InterviewResponse schedule(InterviewRequest request) {
         Application application = applicationRepository.findById(request.getApplicationId())
@@ -43,13 +51,25 @@ public class InterviewService {
                 .scheduledAt(request.getScheduledAt())
                 .round(request.getRound() != null ? request.getRound() : 1)
                 .status(InterviewStatus.SCHEDULED)
+                .googleMeetLink(request.getGoogleMeetLink())
                 .build();
 
         // Update application status to INTERVIEWING when interview is scheduled
         application.setStatus(talenttrack.shared.model.enums.ApplicationStatus.INTERVIEWING);
         applicationRepository.save(application);
 
-        return InterviewResponse.fromEntity(interviewRepository.save(interview));
+        Interview savedInterview = interviewRepository.save(interview);
+
+        // Send interview scheduled notification emails to candidate and interviewer
+        try {
+            interviewNotificationService.sendInterviewScheduledEmails(savedInterview);
+        } catch (Exception e) {
+            logger.error("[InterviewService] Failed to send interview scheduled emails for interview: {} - {}", 
+                    savedInterview.getId(), e.getMessage());
+            // Don't fail the interview scheduling if email sending fails
+        }
+
+        return InterviewResponse.fromEntity(savedInterview);
     }
 
     @Transactional(readOnly = true)
@@ -108,12 +128,44 @@ public class InterviewService {
         User interviewer = userRepository.findById(request.getInterviewerId())
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", request.getInterviewerId()));
 
+        // Track changed fields for notification
+        Map<String, Map<String, String>> changedFields = new HashMap<>();
+
+        if (!interview.getScheduledAt().equals(request.getScheduledAt())) {
+            Map<String, String> change = new HashMap<>();
+            change.put("old", interview.getScheduledAt().toString());
+            change.put("new", request.getScheduledAt().toString());
+            changedFields.put("Interview Date & Time", change);
+        }
+
+        if ((interview.getGoogleMeetLink() == null && request.getGoogleMeetLink() != null) ||
+                (interview.getGoogleMeetLink() != null && !interview.getGoogleMeetLink().equals(request.getGoogleMeetLink()))) {
+            Map<String, String> change = new HashMap<>();
+            change.put("old", interview.getGoogleMeetLink() != null ? interview.getGoogleMeetLink() : "Not provided");
+            change.put("new", request.getGoogleMeetLink() != null ? request.getGoogleMeetLink() : "Not provided");
+            changedFields.put("Google Meet Link", change);
+        }
+
         interview.setApplication(application);
         interview.setInterviewer(interviewer);
         interview.setScheduledAt(request.getScheduledAt());
         interview.setRound(request.getRound() != null ? request.getRound() : 1);
+        interview.setGoogleMeetLink(request.getGoogleMeetLink());
 
-        return InterviewResponse.fromEntity(interviewRepository.save(interview));
+        Interview updatedInterview = interviewRepository.save(interview);
+
+        // Send interview updated notification emails if there were changes
+        if (!changedFields.isEmpty()) {
+            try {
+                interviewNotificationService.sendInterviewUpdatedEmails(updatedInterview, changedFields);
+            } catch (Exception e) {
+                logger.error("[InterviewService] Failed to send interview updated emails for interview: {} - {}", 
+                        updatedInterview.getId(), e.getMessage());
+                // Don't fail the interview update if email sending fails
+            }
+        }
+
+        return InterviewResponse.fromEntity(updatedInterview);
     }
 
     public InterviewResponse updateStatus(Long id, InterviewStatus status) {

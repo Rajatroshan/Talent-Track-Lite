@@ -5,6 +5,7 @@ import talenttrack.shared.dto.CandidateResponse;
 import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.exception.DuplicateResourceException;
 import talenttrack.shared.exception.ResourceNotFoundException;
+import talenttrack.shared.notification.CandidateCreationNotificationService;
 import talenttrack.features.candidate.model.Candidate;
 import talenttrack.features.candidate.repository.CandidateRepository;
 import talenttrack.features.candidate.repository.CandidateSpecification;
@@ -25,6 +26,7 @@ import java.util.List;
 public class CandidateService {
     private static final Logger logger = LoggerFactory.getLogger(CandidateService.class);
     private final CandidateRepository candidateRepository;
+    private final CandidateCreationNotificationService candidateCreationNotificationService;
 
     public CandidateResponse create(CandidateRequest request) {
         logger.info("[CandidateService] Creating new candidate with email: {}", request.getEmail());
@@ -43,6 +45,15 @@ public class CandidateService {
 
         Candidate savedCandidate = candidateRepository.save(candidate);
         logger.info("[CandidateService] Candidate created successfully - ID: {}, Email: {}", savedCandidate.getId(), savedCandidate.getEmail());
+
+        // Send candidate creation confirmation email
+        try {
+            candidateCreationNotificationService.sendCandidateCreationEmail(savedCandidate);
+        } catch (Exception e) {
+            logger.error("[CandidateService] Failed to send candidate creation email for: {} - {}", savedCandidate.getEmail(), e.getMessage());
+            // Don't fail the candidate creation if email sending fails
+        }
+
         return CandidateResponse.fromEntity(savedCandidate);
     }
 

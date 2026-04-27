@@ -3,6 +3,8 @@ package talenttrack.features.application.service;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,15 +23,19 @@ import talenttrack.shared.exception.DuplicateResourceException;
 import talenttrack.shared.exception.ResourceNotFoundException;
 import talenttrack.shared.model.enums.ApplicationStatus;
 import talenttrack.shared.model.enums.JobStatus;
+import talenttrack.shared.notification.ApplicationSubmissionNotificationService;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class ApplicationService {
 
+    private static final Logger logger = LoggerFactory.getLogger(ApplicationService.class);
+
     private final ApplicationRepository applicationRepository;
     private final JobRepository jobRepository;
     private final CandidateRepository candidateRepository;
+    private final ApplicationSubmissionNotificationService applicationSubmissionNotificationService;
 
     public ApplicationResponse create(ApplicationRequest request) {
         Job job = jobRepository.findById(request.getJobId())
@@ -53,7 +59,18 @@ public class ApplicationService {
                 .appliedAt(LocalDateTime.now())
                 .build();
 
-        return ApplicationResponse.fromEntity(applicationRepository.save(application));
+        Application savedApplication = applicationRepository.save(application);
+
+        // Send application submission confirmation email
+        try {
+            applicationSubmissionNotificationService.sendApplicationSubmissionEmail(savedApplication);
+        } catch (Exception e) {
+            logger.error("[ApplicationService] Failed to send application submission email for application: {} - {}", 
+                    savedApplication.getId(), e.getMessage());
+            // Don't fail the application creation if email sending fails
+        }
+
+        return ApplicationResponse.fromEntity(savedApplication);
     }
 
     @Transactional(readOnly = true)

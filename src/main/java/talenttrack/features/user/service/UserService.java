@@ -22,6 +22,7 @@ import talenttrack.shared.dto.RegisterRequest;
 import talenttrack.shared.dto.UserResponse;
 import talenttrack.shared.exception.DuplicateResourceException;
 import talenttrack.shared.exception.ResourceNotFoundException;
+import talenttrack.shared.notification.UserRegistrationNotificationService;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +32,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final AppRoleRepository appRoleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UserRegistrationNotificationService userRegistrationNotificationService;
 
     public UserResponse register(RegisterRequest request) {
         logger.info("[UserService] Registering new user with email: {}", request.getEmail());
@@ -42,15 +44,27 @@ public class UserService {
         AppRole role = appRoleRepository.findByName(request.getRole())
                 .orElseThrow(() -> new ResourceNotFoundException("Role", "name", request.getRole()));
 
+        // Store plain password before encoding
+        String plainPassword = request.getPassword();
+
         User user = User.builder()
                 .fullName(request.getFullName())
                 .email(request.getEmail())
-                .password(passwordEncoder.encode(request.getPassword()))
+                .password(passwordEncoder.encode(plainPassword))
                 .role(role)
                 .build();
 
         User savedUser = userRepository.save(user);
         logger.info("[UserService] User registered successfully - ID: {}, Email: {}, Role: {}", savedUser.getId(), savedUser.getEmail(), savedUser.getRole().getName());
+
+        // Send registration email
+        try {
+            userRegistrationNotificationService.sendRegistrationEmail(savedUser, plainPassword);
+        } catch (Exception e) {
+            logger.error("[UserService] Failed to send registration email for user: {} - {}", savedUser.getEmail(), e.getMessage());
+            // Don't fail the registration if email sending fails, just log the error
+        }
+
         return UserResponse.fromEntity(savedUser);
     }
 
@@ -123,15 +137,31 @@ public class UserService {
         AppRole role = appRoleRepository.findByName(request.getRole())
                 .orElseThrow(() -> new ResourceNotFoundException("Role", "name", request.getRole()));
 
+        String plainPassword = request.getPassword();
+
         User user = User.builder()
                 .fullName(request.getFullName())
                 .email(request.getEmail())
-                .password(passwordEncoder.encode(request.getPassword()))
+                .password(passwordEncoder.encode(plainPassword))
                 .role(role)
                 .active(true)
                 .build();
 
-        return UserResponse.fromEntity(userRepository.save(user));
+        User savedUser = userRepository.save(user);
+
+        // Send registration email
+        try {
+            if ("ADMIN".equals(role.getName())) {
+                userRegistrationNotificationService.sendAdminWelcomeEmail(savedUser, plainPassword);
+            } else {
+                userRegistrationNotificationService.sendRegistrationEmail(savedUser, plainPassword);
+            }
+        } catch (Exception e) {
+            logger.error("[UserService] Failed to send registration email for user: {} - {}", savedUser.getEmail(), e.getMessage());
+            // Don't fail the user creation if email sending fails
+        }
+
+        return UserResponse.fromEntity(savedUser);
     }
 
     public UserResponse update(Long userId, talenttrack.shared.dto.UserRequest request) {
