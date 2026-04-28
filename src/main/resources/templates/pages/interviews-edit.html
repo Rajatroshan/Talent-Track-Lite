@@ -39,12 +39,18 @@
             <div class="row mb-4">
                 <div class="col-md-6">
                     <label for="scheduledAt" class="form-label fw-bold">Date & Time</label>
-                    <input type="datetime-local" class="form-control" id="scheduledAt" th:field="*{scheduledAt}" required>
+                    <input type="datetime-local" class="form-control" id="scheduledAt" th:field="*{scheduledAt}" th:attr="min=${minInterviewDateTime}" required>
                 </div>
                 <div class="col-md-6">
                     <label for="round" class="form-label fw-bold">Interview Round</label>
                     <input type="number" class="form-control" id="round" th:field="*{round}" min="1" max="10" placeholder="e.g. 1">
                 </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="googleMeetLink" class="form-label fw-bold">Google Meet Link</label>
+                <input type="url" class="form-control" id="googleMeetLink" th:field="*{googleMeetLink}" placeholder="https://meet.google.com/..." pattern="https://meet\.google\.com/.*">
+                <small class="text-muted mt-2 d-block">Paste the Google Meet link where the interview will be conducted. This will be shared with both candidate and interviewer.</small>
             </div>
 
             <div class="text-end">

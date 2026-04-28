@@ -22,7 +22,7 @@
         <form class="filters-bar" th:action="@{/feedback}" method="get">
             <div class="search-input">
                 <i class="bi bi-search"></i>
-                <input type="text" placeholder="Search feedback…" disabled>
+                <input type="text" name="search" placeholder="Search by candidate or interviewer…" th:value="${searchFilter}">
             </div>
             <select class="filter-select" name="verdict" onchange="this.form.submit()">
                 <option value="">All Verdicts</option>
@@ -32,6 +32,7 @@
                 <option value="NO" th:selected="${verdictFilter == 'NO'}">No</option>
                 <option value="STRONG_NO" th:selected="${verdictFilter == 'STRONG_NO'}">Strong No</option>
             </select>
+            <button type="submit" class="btn-add" style="padding:8px 14px;"><i class="bi bi-funnel"></i> Search</button>
         </form>
 
         <!-- Table -->

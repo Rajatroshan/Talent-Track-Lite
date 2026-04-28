@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Confirmation - TalentTrack</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 0;
+        }
+
+        .email-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .email-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .email-header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .email-content {
+            padding: 30px 20px;
+        }
+
+        .email-content h2 {
+            color: #667eea;
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .info-box {
+            background-color: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .details-box {
+            background-color: #f0f7ff;
+            border: 1px solid #b8daff;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        table.details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        table.details-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        table.details-table td:first-child {
+            font-weight: 600;
+            color: #667eea;
+            width: 30%;
+        }
+
+        .button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+
+        .email-footer {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+        }
+
+        .email-footer p {
+            margin: 5px 0;
+        }
+
+        .email-footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            .email-container {
+                margin: 0;
+                border-radius: 0;
+            }
+
+            .button {
+                display: block;
+                text-align: center;
+                width: 90%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="email-header">
+            <h1>Profile Created Successfully!</h1>
+            <p>Your candidate profile has been registered</p>
+        </div>
+
+        <div class="email-content">
+            <h2>Hello <span th:text="${candidateName}">Candidate</span>,</h2>
+
+            <p>Thank you for registering with <strong>TalentTrack</strong>! Your candidate profile has been created and is now active in our system.</p>
+
+            <div class="details-box">
+                <strong>Your Profile Details:</strong>
+                <table class="details-table">
+                    <tr>
+                        <td>Full Name:</td>
+                        <td th:text="${candidateName}">John Doe</td>
+                    </tr>
+                    <tr>
+                        <td>Email:</td>
+                        <td th:text="${candidateEmail}">john@example.com</td>
+                    </tr>
+                    <tr th:if="${candidatePhone}">
+                        <td>Phone:</td>
+                        <td th:text="${candidatePhone}">+1-123-456-7890</td>
+                    </tr>
+                    <tr th:if="${candidateSkills}">
+                        <td>Skills:</td>
+                        <td th:text="${candidateSkills}">Java, Spring, React</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="info-box">
+                <strong>What Happens Next?</strong>
+                <ul>
+                    <li>Your profile is now visible to recruiters on TalentTrack</li>
+                    <li>You'll receive email notifications when new opportunities match your profile</li>
+                    <li>You can apply directly to job postings on the platform</li>
+                    <li>Track your application status and interview schedule in real-time</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <strong>Tips for Success:</strong>
+                <ul>
+                    <li>Keep your profile information up to date</li>
+                    <li>Add detailed skills to improve job matching</li>
+                    <li>Upload or link your resume for better visibility</li>
+                    <li>Check your email regularly for job opportunities</li>
+                </ul>
+            </div>
+
+            <p>If you need to update your profile or have any questions, please contact our support team.</p>
+
+            <p>Best regards,<br/>
+            <strong>The TalentTrack Team</strong></p>
+        </div>
+
+        <div class="email-footer">
+            <p><strong>TalentTrack - Recruitment Made Simple</strong></p>
+            <p>For support, please email us at <a th:href="'mailto:' + ${supportEmail}" th:text="${supportEmail}">support@talenttrack.com</a></p>
+            <p>© 2024 TalentTrack. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

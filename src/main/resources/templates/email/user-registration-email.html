@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to TalentTrack</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 0;
+        }
+
+        .email-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .email-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .email-header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .email-content {
+            padding: 30px 20px;
+        }
+
+        .email-content h2 {
+            color: #667eea;
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .info-box {
+            background-color: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .credentials-box {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .credentials-box strong {
+            color: #856404;
+        }
+
+        .button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+
+        .email-footer {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+        }
+
+        .email-footer p {
+            margin: 5px 0;
+        }
+
+        .email-footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .highlight {
+            background-color: #fff9e6;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        code {
+            background-color: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+        }
+
+        @media (max-width: 600px) {
+            .email-container {
+                margin: 0;
+                border-radius: 0;
+            }
+
+            .button {
+                display: block;
+                text-align: center;
+                width: 90%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="email-header">
+            <h1>Welcome to TalentTrack!</h1>
+            <p>Your account has been created successfully</p>
+        </div>
+
+        <div class="email-content">
+            <h2>Hello <span th:text="${name}">User</span>,</h2>
+
+            <p>Welcome to <strong>TalentTrack</strong>! We're excited to have you on board. Your user account has been created and you can now access the platform.</p>
+
+            <div class="credentials-box">
+                <strong>Your Login Credentials:</strong><br/>
+                <strong>User ID:</strong> <code th:text="${userId}">USER123</code><br/>
+                <strong>Password:</strong> <code th:text="${password}">password123</code><br/>
+                <span class="text-muted">Please change your password after first login for security.</span>
+            </div>
+
+            <div class="info-box">
+                <p><strong>Your Role:</strong> <span th:text="${role}">Recruiter</span></p>
+                <p>This role grants you specific permissions in the TalentTrack system. You can manage job postings, candidates, interviews, and more based on your role.</p>
+            </div>
+
+            <p>To get started, please log in using the credentials above:</p>
+
+            <div style="text-align: center;">
+                <a href="#" th:href="${loginUrl}" class="button">Login to TalentTrack</a>
+            </div>
+
+            <div class="info-box">
+                <strong>Next Steps:</strong>
+                <ul>
+                    <li>Log in to your account</li>
+                    <li>Update your profile information</li>
+                    <li>Change your password to something secure</li>
+                    <li>Start exploring the TalentTrack features</li>
+                </ul>
+            </div>
+
+            <p>If you have any questions or need assistance, please don't hesitate to reach out to our support team.</p>
+
+            <p>Best regards,<br/>
+            <strong>The TalentTrack Team</strong></p>
+        </div>
+
+        <div class="email-footer">
+            <p><strong>TalentTrack - Recruitment Made Simple</strong></p>
+            <p>For support, please email us at <a th:href="'mailto:' + ${supportEmail}" th:text="${supportEmail}">support@talenttrack.com</a></p>
+            <p>© 2024 TalentTrack. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

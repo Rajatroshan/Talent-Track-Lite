@@ -43,6 +43,7 @@ public class CandidateWebController {
     @GetMapping
     public String candidates(Model model, Authentication auth,
                              @RequestParam(required = false) String name,
+                             @RequestParam(required = false) String email,
                              @RequestParam(required = false) String skill,
                              @RequestParam(defaultValue = "0") int page,
                              @RequestParam(defaultValue = "6") int size) {
@@ -50,13 +51,14 @@ public class CandidateWebController {
         setupLayout(model, auth, "Candidates — TalentTrack Lite", "pages/candidates :: content");
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
-        PagedResponse<CandidateResponse> result = candidateService.getAllPaged(name, null, skill, pageable);
+        PagedResponse<CandidateResponse> result = candidateService.getAllPaged(name, email, skill, pageable);
 
         model.addAttribute("candidates", result.getContent());
         model.addAttribute("currentPage", result.getPage());
         model.addAttribute("totalPages", result.getTotalPages());
         model.addAttribute("totalElements", result.getTotalElements());
         model.addAttribute("nameFilter", name);
+        model.addAttribute("emailFilter", email);
         model.addAttribute("skillFilter", skill);
 
         return "layouts/main";

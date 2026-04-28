@@ -22,7 +22,7 @@
         <form class="filters-bar" th:action="@{/applications}" method="get">
             <div class="search-input">
                 <i class="bi bi-search"></i>
-                <input type="text" placeholder="Search applications..." disabled>
+                <input type="text" name="search" placeholder="Search by candidate or job…" th:value="${searchFilter}">
             </div>
             <select class="filter-select" name="status" onchange="this.form.submit()">
                 <option value="">All Status</option>
@@ -33,6 +33,8 @@
                 <option value="REJECTED" th:selected="${statusFilter == 'REJECTED'}">Rejected</option>
                 <option value="HIRED" th:selected="${statusFilter == 'HIRED'}">Hired</option>
             </select>
+            <button type="submit" class="btn-add" style="padding:8px 14px;"><i class="bi bi-funnel"></i> Search</button>
+        </form>
         </form>
 
         <!-- Table -->

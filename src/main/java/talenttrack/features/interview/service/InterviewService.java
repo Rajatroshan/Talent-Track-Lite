@@ -1,8 +1,13 @@
 package talenttrack.features.interview.service;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -20,15 +25,19 @@ import talenttrack.shared.dto.InterviewResponse;
 import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.exception.ResourceNotFoundException;
 import talenttrack.shared.model.enums.InterviewStatus;
+import talenttrack.shared.notification.InterviewNotificationService;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class InterviewService {
 
+    private static final Logger logger = LoggerFactory.getLogger(InterviewService.class);
+
     private final InterviewRepository interviewRepository;
     private final ApplicationRepository applicationRepository;
     private final UserRepository userRepository;
+    private final InterviewNotificationService interviewNotificationService;
 
     public InterviewResponse schedule(InterviewRequest request) {
         Application application = applicationRepository.findById(request.getApplicationId())
@@ -37,19 +46,63 @@ public class InterviewService {
         User interviewer = userRepository.findById(request.getInterviewerId())
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", request.getInterviewerId()));
 
+        LocalDateTime minimumAllowedDateTime = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
+        if (request.getScheduledAt().isBefore(minimumAllowedDateTime)) {
+            throw new IllegalArgumentException("Interview date and time must be present or future.");
+        }
+
+        List<Interview> existingInterviewsForCandidate = interviewRepository.findByCandidateId(application.getCandidate().getId());
+
+        // Same candidate + same job is never allowed again, even if an earlier interview was cancelled.
+        boolean sameJobAlreadyScheduled = existingInterviewsForCandidate.stream()
+            .anyMatch(i -> i.getApplication().getJob().getId().equals(application.getJob().getId()));
+        if (sameJobAlreadyScheduled) {
+            logger.warn("[InterviewService] Candidate {} already has an interview for job {}", 
+                application.getCandidate().getId(), application.getJob().getId());
+            throw new IllegalStateException("This candidate already has an interview scheduled for the same job role.");
+        }
+
+        // Different jobs are allowed, but the date/time must not clash with another interview for the same candidate.
+        boolean sameDateTimeExists = existingInterviewsForCandidate.stream()
+            .filter(i -> i.getStatus() != InterviewStatus.CANCELLED)
+            .anyMatch(i -> i.getScheduledAt().equals(request.getScheduledAt()));
+
+        if (sameDateTimeExists) {
+            logger.warn("[InterviewService] Candidate {} already has another interview at {}", 
+                application.getCandidate().getId(), request.getScheduledAt());
+            throw new IllegalStateException("This candidate already has another interview at the same date and time. Please choose a different slot.");
+        }
+
+        int round = 1;
+        if (request.getRound() != null) {
+            round = request.getRound();
+        }
+
         Interview interview = Interview.builder()
-                .application(application)
-                .interviewer(interviewer)
-                .scheduledAt(request.getScheduledAt())
-                .round(request.getRound() != null ? request.getRound() : 1)
-                .status(InterviewStatus.SCHEDULED)
-                .build();
+            .application(application)
+            .interviewer(interviewer)
+            .scheduledAt(request.getScheduledAt())
+            .round(round)
+            .status(InterviewStatus.SCHEDULED)
+            .googleMeetLink(request.getGoogleMeetLink())
+            .build();
 
         // Update application status to INTERVIEWING when interview is scheduled
         application.setStatus(talenttrack.shared.model.enums.ApplicationStatus.INTERVIEWING);
         applicationRepository.save(application);
 
-        return InterviewResponse.fromEntity(interviewRepository.save(interview));
+        Interview savedInterview = interviewRepository.save(interview);
+
+        // Send interview scheduled notification emails to candidate and interviewer
+        try {
+            interviewNotificationService.sendInterviewScheduledEmails(savedInterview);
+        } catch (Exception e) {
+            logger.error("[InterviewService] Failed to send interview scheduled emails for interview: {} - {}", 
+                    savedInterview.getId(), e.getMessage());
+            // Don't fail the interview scheduling if email sending fails
+        }
+
+        return InterviewResponse.fromEntity(savedInterview);
     }
 
     @Transactional(readOnly = true)
@@ -108,12 +161,53 @@ public class InterviewService {
         User interviewer = userRepository.findById(request.getInterviewerId())
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", request.getInterviewerId()));
 
+        LocalDateTime minimumAllowedDateTime = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
+        if (request.getScheduledAt().isBefore(minimumAllowedDateTime)) {
+            throw new IllegalArgumentException("Interview date and time must be present or future.");
+        }
+
+        // Track changed fields for notification
+        Map<String, Map<String, String>> changedFields = new HashMap<>();
+
+        if (!interview.getScheduledAt().equals(request.getScheduledAt())) {
+            Map<String, String> change = new HashMap<>();
+            change.put("old", interview.getScheduledAt().toString());
+            change.put("new", request.getScheduledAt().toString());
+            changedFields.put("Interview Date & Time", change);
+        }
+
+        if ((interview.getGoogleMeetLink() == null && request.getGoogleMeetLink() != null) ||
+                (interview.getGoogleMeetLink() != null && !interview.getGoogleMeetLink().equals(request.getGoogleMeetLink()))) {
+            Map<String, String> change = new HashMap<>();
+            change.put("old", interview.getGoogleMeetLink() != null ? interview.getGoogleMeetLink() : "Not provided");
+            change.put("new", request.getGoogleMeetLink() != null ? request.getGoogleMeetLink() : "Not provided");
+            changedFields.put("Google Meet Link", change);
+        }
+
         interview.setApplication(application);
         interview.setInterviewer(interviewer);
         interview.setScheduledAt(request.getScheduledAt());
-        interview.setRound(request.getRound() != null ? request.getRound() : 1);
+        int round = 1;
+        if (request.getRound() != null) {
+            round = request.getRound();
+        }
+        interview.setRound(round);
+        interview.setGoogleMeetLink(request.getGoogleMeetLink());
 
-        return InterviewResponse.fromEntity(interviewRepository.save(interview));
+        Interview updatedInterview = interviewRepository.save(interview);
+
+        // Send interview updated notification emails if there were changes
+        if (!changedFields.isEmpty()) {
+            try {
+                interviewNotificationService.sendInterviewUpdatedEmails(updatedInterview, changedFields);
+            } catch (Exception e) {
+                logger.error("[InterviewService] Failed to send interview updated emails for interview: {} - {}", 
+                        updatedInterview.getId(), e.getMessage());
+                // Don't fail the interview update if email sending fails
+            }
+        }
+
+        return InterviewResponse.fromEntity(updatedInterview);
     }
 
     public InterviewResponse updateStatus(Long id, InterviewStatus status) {
@@ -127,6 +221,9 @@ public class InterviewService {
     public void delete(Long id) {
         Interview interview = interviewRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Interview", "id", id));
-        interviewRepository.delete(interview);
+
+        // Preserve interview history and keep duplicate checks effective.
+        interview.setStatus(InterviewStatus.CANCELLED);
+        interviewRepository.save(interview);
     }
 }
