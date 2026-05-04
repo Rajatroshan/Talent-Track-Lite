@@ -39,9 +39,7 @@ public class DashboardWebController {
     private final FeedbackService feedbackService;
     private final UserRepository userRepository;
 
-    // ══════════════════════════════════════════════════════════
     //  DASHBOARD
-    // ══════════════════════════════════════════════════════════
 
     @GetMapping({"/", "/dashboard"})
     public String dashboard(Model model, Authentication auth) {
@@ -100,9 +98,8 @@ public class DashboardWebController {
         return "layouts/main";
     }
 
-    // ══════════════════════════════════════════════════════════
     //  REPORTS (ADMIN ONLY)
-    // ══════════════════════════════════════════════════════════
+    
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/reports")
@@ -147,9 +144,9 @@ public class DashboardWebController {
         return "layouts/main";
     }
 
-    // ══════════════════════════════════════════════════════════
+    
     //  SHARED LAYOUT SETUP
-    // ══════════════════════════════════════════════════════════
+
 
     private void setupLayout(Model model, Authentication auth, String title, String contentFragment) {
         model.addAttribute("pageTitle", title);

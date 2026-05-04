@@ -67,78 +67,68 @@ public class EmailNotificationLog {
     @Builder.Default
     private EmailStatus emailStatus = EmailStatus.PENDING;
 
-    /**
-     * Identifier for the related entity (e.g., userId, candidateId, applicationId, interviewId).
-     * Format: "entityType:entityId" (e.g., "user:123", "interview:456")
-     */
+    
+    //   Identifier for the related entity (e.g., userId, candidateId, applicationId, interviewId).
+    //   Format: "entityType:entityId" (e.g., "user:123", "interview:456")
+    //  
     @Column
     private String relatedEntityRef;
 
-    /**
-     * Error message if email failed to send.
-     */
+   
     @Column(columnDefinition = "TEXT")
     private String errorMessage;
 
-    /**
-     * Number of retry attempts made.
-     */
+    
+     // Number of retry attempts made.
     @Builder.Default
     private Integer retryCount = 0;
 
-    /**
-     * Maximum number of retries allowed (default: 3).
-     */
+
+     // Maximum number of retries allowed (default: 3).
     @Builder.Default
     private Integer maxRetries = 3;
 
-    /**
-     * Timestamp when email was actually sent (not null only if status is SENT).
-     */
+    // Timestamp when email was actually sent (not null only if status is SENT).
+     
     @Column
     private LocalDateTime sentAt;
 
-    /**
-     * Timestamp when last retry was attempted.
-     */
+     //Timestamp when last retry was attempted.
+     
     @Column
     private LocalDateTime lastRetryAt;
 
-    // ── Audit Fields ────────────────────────────────────────
+    //Audit Fields 
 
     @CreatedDate
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    // ── Helper Methods ───────────────────────────────────────
-
-    /**
-     * Checks if this email can be retried.
-     */
+    // Helper Methods
+     // Checks if this email can be retried.
+    
     public boolean canRetry() {
         return emailStatus == EmailStatus.FAILED && retryCount < maxRetries;
     }
 
-    /**
-     * Records a retry attempt.
-     */
+   
+     // Records a retry attempt.
+    
     public void recordRetryAttempt() {
         this.retryCount++;
         this.lastRetryAt = LocalDateTime.now();
     }
 
-    /**
-     * Marks email as successfully sent.
-     */
+    //Marks email as successfully sent.
+    
     public void markAsSent() {
         this.emailStatus = EmailStatus.SENT;
         this.sentAt = LocalDateTime.now();
         this.errorMessage = null;
     }
-
-    /**
-     * Marks email as failed with an error message.
-     */
+    
+     //Marks email as failed with an error message.
+     
     public void markAsFailed(String errorMsg) {
         this.emailStatus = EmailStatus.FAILED;
         this.errorMessage = errorMsg;

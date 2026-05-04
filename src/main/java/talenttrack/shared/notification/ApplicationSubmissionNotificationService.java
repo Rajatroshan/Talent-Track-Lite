@@ -15,10 +15,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Service for sending application submission notification emails.
- * Sends confirmation email to candidates when they submit job applications.
- */
+
+ //Service for sending application submission notification emails.
+ //Sends confirmation email to candidates when they submit job applications.
+  
 @Service
 @RequiredArgsConstructor
 public class ApplicationSubmissionNotificationService {

@@ -25,7 +25,7 @@ public class FeedbackResponse {
     private String comments;
     private LocalDateTime createdAt;
 
-    /** Human-readable verdict label for templates */
+    // Human-readable verdict label for templates 
     public String getVerdictLabel() {
         if (verdict == null) return "";
         return switch (verdict) {
@@ -37,7 +37,7 @@ public class FeedbackResponse {
         };
     }
 
-    /** Formatted date */
+    // Formatted date 
     public String getDate() {
         return createdAt != null
                 ? createdAt.format(DateTimeFormatter.ofPattern("MMM d, yyyy"))

@@ -37,14 +37,14 @@ public class Candidate {
     @Column(columnDefinition = "TEXT")
     private String skills;
 
-    // ── Relationships ───────────────────────────────────────
+    // ── Relationships 
 
     @OneToMany(mappedBy = "candidate", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     @Builder.Default
     private List<talenttrack.features.application.model.Application> applications = new ArrayList<>();
 
-    // ── Audit Fields ────────────────────────────────────────
+    // ── Audit Fields 
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

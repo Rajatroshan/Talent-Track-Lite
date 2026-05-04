@@ -58,8 +58,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 }
             }
         } catch (Exception e) {
-            // Invalid token — let the request proceed unauthenticated
-            // Spring Security will return 401/403 as appropriate
+           
         }
 
         filterChain.doFilter(request, response);

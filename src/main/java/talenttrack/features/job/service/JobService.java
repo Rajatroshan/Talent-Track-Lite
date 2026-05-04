@@ -68,9 +68,9 @@ public class JobService {
                 .toList();
     }
 
-    /**
-     * Paginated + filtered job listing.
-     * All filter params are optional — pass null to skip a filter.
+    /*
+      Paginated + filtered job listing.
+      All filter params are optional — pass null to skip a filter.
      */
     @Transactional(readOnly = true)
     public PagedResponse<JobResponse> getAllPaged(String keyword, JobStatus status,

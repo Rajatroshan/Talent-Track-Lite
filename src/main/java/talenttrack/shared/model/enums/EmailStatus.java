@@ -1,8 +1,8 @@
 package talenttrack.shared.model.enums;
 
-/**
- * Represents the delivery status of an email notification.
- */
+
+//  * Represents the delivery status of an email notification.
+ 
 public enum EmailStatus {
     PENDING("Email is waiting to be sent"),
     SENT("Email has been sent successfully"),

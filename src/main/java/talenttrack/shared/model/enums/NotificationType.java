@@ -1,9 +1,9 @@
 package talenttrack.shared.model.enums;
 
-/**
- * Represents the type of email notification sent.
- * Used for tracking and filtering email logs.
- */
+
+//   Represents the type of email notification sent.
+//  Used for tracking and filtering email logs.
+//  
 public enum NotificationType {
     // User notifications
     USER_REGISTRATION("User Registration", "Welcome email with login credentials"),

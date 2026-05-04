@@ -26,14 +26,14 @@ public class InterviewResponse {
     private String notes;
     private LocalDateTime createdAt;
 
-    /** Formatted date for Thymeleaf templates */
+    //  Formatted date for Thymeleaf templates 
     public String getDate() {
         return scheduledAt != null
                 ? scheduledAt.format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
                 : "";
     }
 
-    /** Formatted time for Thymeleaf templates */
+    // Formatted time for Thymeleaf templates 
     public String getTime() {
         return scheduledAt != null
                 ? scheduledAt.format(DateTimeFormatter.ofPattern("h:mm a"))

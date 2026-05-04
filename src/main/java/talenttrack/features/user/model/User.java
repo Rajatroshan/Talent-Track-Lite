@@ -43,7 +43,7 @@ public class User {
     @Builder.Default
     private boolean active = true;
 
-    // ── Relationships ───────────────────────────────────────
+    //  Relationships 
 
     @OneToMany(mappedBy = "postedBy", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
@@ -60,7 +60,7 @@ public class User {
     @Builder.Default
     private List<talenttrack.features.feedback.model.Feedback> feedbacks = new ArrayList<>();
 
-    // ── Audit Fields ────────────────────────────────────────
+    // Audit Fields 
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

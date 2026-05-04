@@ -16,10 +16,11 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * RolePermissionController - REST API endpoints for managing roles and permissions
- * Only accessible to ADMIN users
- */
+
+ //RolePermissionController - REST API endpoints for managing roles and permissions
+ // Only accessible to ADMIN users
+ 
+ 
 @Slf4j
 @RestController
 @RequestMapping("/api/admin/roles")
@@ -29,7 +30,7 @@ public class RolePermissionController {
 
     private final RolePermissionService rolePermissionService;
 
-    // ==================== Role Management ====================
+    // Role Management 
 
     @PostMapping
     public ResponseEntity<AppRoleDTO> createRole(
@@ -59,7 +60,7 @@ public class RolePermissionController {
     @GetMapping
     public ResponseEntity<List<AppRoleDTO>> getAllRoles() {
         log.info("Fetching all roles");
-        List<AppRoleDTO> roles = rolePermissionService.getRoleById(1L) // Dummy - get all from repo
+        List<AppRoleDTO> roles = rolePermissionService.getRoleById(1L) 
                 .map(r -> List.of(r))
                 .orElse(List.of())
                 .stream()
@@ -85,7 +86,7 @@ public class RolePermissionController {
         return ResponseEntity.noContent().build();
     }
 
-    // ==================== Permission Management ====================
+    // Permission Management 
 
     @PostMapping("/{roleId}/permissions/{permissionId}")
     public ResponseEntity<Void> assignPermissionToRole(
@@ -112,7 +113,7 @@ public class RolePermissionController {
         return ResponseEntity.ok(permissions.stream().map(this::mapPermissionToDTO).collect(Collectors.toSet()));
     }
 
-    // ==================== Helper Methods ====================
+    //  Helper Methods 
 
     private AppRoleDTO mapToDTO(AppRole role) {
         return AppRoleDTO.builder()

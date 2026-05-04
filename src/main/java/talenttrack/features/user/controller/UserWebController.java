@@ -169,9 +169,9 @@ public class UserWebController {
         return "redirect:/users";
     }
 
-    // ══════════════════════════════════════════════════════════
+   
     //  SHARED LAYOUT SETUP
-    // ══════════════════════════════════════════════════════════
+   
 
     private void setupLayout(Model model, Authentication auth, String title, String contentFragment) {
         model.addAttribute("pageTitle", title);

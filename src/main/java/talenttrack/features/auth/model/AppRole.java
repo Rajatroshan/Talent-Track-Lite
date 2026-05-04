@@ -23,11 +23,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * AppRole - Database-driven role model
- * Replaces the hardcoded Role enum for flexible role management
- * Stores role definitions and their associated permissions
- */
+
+ //AppRole - Database-driven role model
+ // Replaces the hardcoded Role enum for flexible role management
+ // Stores role definitions and their associated permissions
+ 
 @Entity
 @Table(name = "app_roles")
 @EntityListeners(AuditingEntityListener.class)

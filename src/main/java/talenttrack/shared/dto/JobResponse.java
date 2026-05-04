@@ -22,7 +22,7 @@ public class JobResponse {
     private LocalDateTime createdAt;
     private int applicationCount;
 
-    /** Formatted date for templates */
+    //  Formatted date for templates 
     public String getFormattedDate() {
         return createdAt != null
                 ? createdAt.format(DateTimeFormatter.ofPattern("MMM d, yyyy"))

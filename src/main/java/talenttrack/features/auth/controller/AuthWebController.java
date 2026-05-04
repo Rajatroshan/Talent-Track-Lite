@@ -17,9 +17,9 @@ import talenttrack.features.user.repository.UserRepository;
 import talenttrack.features.user.service.UserService;
 import talenttrack.shared.dto.RegisterRequest;
 
-/**
- * Web Controller for Authentication Pages
- */
+
+ // Web Controller for Authentication Pages
+ 
 @Controller
 @RequiredArgsConstructor
 public class AuthWebController {
@@ -29,9 +29,7 @@ public class AuthWebController {
     private final AppRoleRepository appRoleRepository;
     private final UserRepository userRepository;
 
-    // ══════════════════════════════════════════════════════════
     //  LOGIN & REGISTER
-    // ══════════════════════════════════════════════════════════
 
     @GetMapping("/login")
     public String loginPage() {
@@ -62,9 +60,8 @@ public class AuthWebController {
         }
     }
 
-    // ══════════════════════════════════════════════════════════
     //  SHARED LAYOUT SETUP
-    // ══════════════════════════════════════════════════════════
+
 
     private void setupLayout(Model model, Authentication auth, String title, String contentFragment) {
         model.addAttribute("pageTitle", title);

@@ -41,7 +41,7 @@ public class Job {
     @Builder.Default
     private JobStatus status = JobStatus.OPEN;
 
-    // ── Relationships ───────────────────────────────────────
+    // Relationships
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "posted_by", nullable = false)
@@ -53,7 +53,7 @@ public class Job {
     @Builder.Default
     private List<talenttrack.features.application.model.Application> applications = new ArrayList<>();
 
-    // ── Audit Fields ────────────────────────────────────────
+    //  Audit Fields 
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

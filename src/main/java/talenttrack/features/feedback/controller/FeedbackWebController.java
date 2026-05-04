@@ -29,9 +29,7 @@ import talenttrack.shared.dto.InterviewResponse;
 import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.model.enums.FeedbackVerdict;
 
-/**
- * Web Controller for Feedback Management
- */
+/* Web Controller for Feedback Management */
 @Controller
 @RequestMapping("/feedback")
 @RequiredArgsConstructor
@@ -42,9 +40,8 @@ public class FeedbackWebController {
     private final InterviewService interviewService;
     private final UserRepository userRepository;
 
-    // ══════════════════════════════════════════════════════════
     //  FEEDBACK - LIST & MANAGE
-    // ══════════════════════════════════════════════════════════
+   
 
     @GetMapping
     public String feedback(Model model, Authentication auth,
@@ -181,9 +178,8 @@ public class FeedbackWebController {
         return "layouts/main";
     }
 
-    // ══════════════════════════════════════════════════════════
     //  SHARED LAYOUT SETUP
-    // ══════════════════════════════════════════════════════════
+    
 
     private void setupLayout(Model model, Authentication auth, String title, String contentFragment) {
         model.addAttribute("pageTitle", title);
