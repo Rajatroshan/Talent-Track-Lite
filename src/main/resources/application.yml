@@ -20,20 +20,22 @@ spring:
 
   # ── Mail Configuration ───────────────────────────────────
   mail:
-    host: ${MAIL_HOST:smtp.gmail.com}
-    port: ${MAIL_PORT:587}
-    username: ${MAIL_USERNAME:teambytecode2023@gmail.com}
-    password: ${MAIL_PASSWORD:bjgj nokk rgmf nxom}
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    protocol: smtp
+    tls: false
+    # username: ${MAIL_USERNAME:teambytecode2023@gmail.com}
+    # password: ${MAIL_PASSWORD:bjgj nokk rgmf nxom}
     properties:
       mail:
         smtp:
-          auth: true
+          auth: false
           starttls:
-            enable: true
-            required: true
-          connectiontimeout: 5000
-          timeout: 5000
-          writetimeout: 5000
+            enable: false
+          #   required: true
+          # connectiontimeout: 5000
+          # timeout: 5000
+          # writetimeout: 5000
 
 # ── JWT Configuration ───────────────────────────────────
 app:
@@ -53,7 +55,7 @@ app:
 
 # ── Server ──────────────────────────────────────────────
 server:
-  port: 8081
+  port: 8080
 
 # ── Logging (suppress intentional Spring Security warning) ──
 logging:
