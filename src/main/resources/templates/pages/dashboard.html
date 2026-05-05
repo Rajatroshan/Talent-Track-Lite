@@ -124,7 +124,7 @@
                     <div th:if="${todayInterviews != null and !todayInterviews.isEmpty()}">
                         <div class="list-item" th:each="interview : ${todayInterviews}">
                             <div class="list-item-info">
-                                <h6 th:text="${interview.candidateName}">Alex Thompson</h6>
+                                <h6 th:text="${interview.candidateName}">Surya Kumar Sharma</h6>
                                 <p th:text="${interview.jobTitle}">Senior Frontend Developer</p>
                             </div>
                             <div class="list-item-meta">
@@ -153,7 +153,7 @@
                     <div th:if="${recentApplications != null and !recentApplications.isEmpty()}">
                         <div class="list-item" th:each="app : ${recentApplications}">
                             <div class="list-item-info">
-                                <h6 th:text="${app.candidateName}">Alex Thompson</h6>
+                                <h6 th:text="${app.candidateName}">Surya Kumar Sharma</h6>
                                 <p th:text="${app.jobTitle}">Senior Frontend Developer</p>
                                 <small class="text-muted" th:text="${app.appliedDate}">Mar 16, 2026</small>
                             </div>
