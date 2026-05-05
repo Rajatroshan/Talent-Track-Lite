@@ -14,11 +14,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * RolePermissionService - Manages roles, permissions, and their relationships
- * Provides methods to create, update, delete roles and permissions
- * Assigns/revokes permissions to/from roles
- */
+
+ // RolePermissionService - Manages roles, permissions, and their relationships
+ // Provides methods to create, update, delete roles and permissions
+ // Assigns/revokes permissions to/from roles
+
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -29,11 +30,10 @@ public class RolePermissionService {
     private final PermissionRepository permissionRepository;
     private final RolePermissionRepository rolePermissionRepository;
 
-    // ==================== Role Management ====================
+    // Role Management 
 
-    /**
-     * Create a new role
-     */
+    
+     // Create a new role
     public AppRole createRole(String name, String description) {
         if (roleRepository.findByName(name).isPresent()) {
             throw new IllegalArgumentException("Role already exists: " + name);
@@ -49,23 +49,17 @@ public class RolePermissionService {
         return roleRepository.save(role);
     }
 
-    /**
-     * Get role by name
-     */
+     //Get role by name
     public Optional<AppRole> getRoleByName(String name) {
         return roleRepository.findByName(name);
     }
 
-    /**
-     * Get role by id
-     */
+     // Get role by id
     public Optional<AppRole> getRoleById(Long id) {
         return roleRepository.findById(id);
     }
 
-    /**
-     * Update role
-     */
+     //Update role
     public AppRole updateRole(Long roleId, String description, boolean active) {
         AppRole role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new IllegalArgumentException("Role not found"));
@@ -77,9 +71,7 @@ public class RolePermissionService {
         return roleRepository.save(role);
     }
 
-    /**
-     * Delete role
-     */
+     //Delete role
     public void deleteRole(Long roleId) {
         AppRole role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new IllegalArgumentException("Role not found"));
@@ -91,11 +83,10 @@ public class RolePermissionService {
         log.info("Deleted role: {}", role.getName());
     }
 
-    // ==================== Permission Management ====================
+    //  Permission Management 
 
-    /**
-     * Create a new permission
-     */
+     // Create a new permission
+     
     public Permission createPermission(String name, String description, String module, String action) {
         if (permissionRepository.findByName(name).isPresent()) {
             throw new IllegalArgumentException("Permission already exists: " + name);
@@ -112,23 +103,19 @@ public class RolePermissionService {
         return permissionRepository.save(permission);
     }
 
-    /**
-     * Get permission by name
-     */
+     //Get permission by name
     public Optional<Permission> getPermissionByName(String name) {
         return permissionRepository.findByName(name);
     }
 
-    /**
-     * Get permission by id
-     */
+     //Get permission by id
+
     public Optional<Permission> getPermissionById(Long id) {
         return permissionRepository.findById(id);
     }
 
-    /**
-     * Update permission
-     */
+    // Update permission
+     
     public Permission updatePermission(Long permissionId, String description) {
         Permission permission = permissionRepository.findById(permissionId)
                 .orElseThrow(() -> new IllegalArgumentException("Permission not found"));
@@ -139,9 +126,8 @@ public class RolePermissionService {
         return permissionRepository.save(permission);
     }
 
-    /**
-     * Delete permission
-     */
+    // Delete permission
+     
     public void deletePermission(Long permissionId) {
         Permission permission = permissionRepository.findById(permissionId)
                 .orElseThrow(() -> new IllegalArgumentException("Permission not found"));
@@ -156,11 +142,10 @@ public class RolePermissionService {
         log.info("Deleted permission: {}", permission.getName());
     }
 
-    // ==================== Role-Permission Mapping ====================
+    //  Role-Permission Mapping 
 
-    /**
-     * Assign permission to role
-     */
+    // Assign permission to role
+     
     public void assignPermissionToRole(Long roleId, Long permissionId) {
         AppRole role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new IllegalArgumentException("Role not found"));
@@ -183,9 +168,8 @@ public class RolePermissionService {
         log.info("Assigned permission {} to role {}", permission.getName(), role.getName());
     }
 
-    /**
-     * Revoke permission from role
-     */
+    // Revoke permission from role
+     
     public void revokePermissionFromRole(Long roleId, Long permissionId) {
         AppRole role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new IllegalArgumentException("Role not found"));
@@ -207,23 +191,19 @@ public class RolePermissionService {
                 );
     }
 
-    /**
-     * Get all permissions for a role
-     */
+    // Get all permissions for a role
     public Set<Permission> getPermissionsForRole(String roleName) {
         return rolePermissionRepository.findPermissionsByRoleName(roleName);
     }
 
-    /**
-     * Get all permissions for a role by ID
-     */
+    // Get all permissions for a role by ID
+     
     public Set<Permission> getPermissionsForRole(Long roleId) {
         return rolePermissionRepository.findPermissionsByRoleId(roleId);
     }
 
-    /**
-     * Assign multiple permissions to role
-     */
+    //Assign multiple permissions to role
+     
     public void assignMultiplePermissionsToRole(Long roleId, Set<Long> permissionIds) {
         permissionIds.forEach(permissionId -> assignPermissionToRole(roleId, permissionId));
     }

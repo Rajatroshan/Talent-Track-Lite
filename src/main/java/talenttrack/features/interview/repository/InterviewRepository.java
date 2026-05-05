@@ -26,9 +26,8 @@ public interface InterviewRepository extends JpaRepository<Interview, Long> {
 
     List<Interview> findByScheduledAtBetween(LocalDateTime start, LocalDateTime end);
 
-    /**
-         * Find all interviews for a candidate.
-         * Used to enforce duplicate scheduling rules across jobs and roles.
+    /*  Find all interviews for a candidate.
+         Used to enforce duplicate scheduling rules across jobs and roles.
      */
     @Query("SELECT i FROM Interview i WHERE i.application.candidate.id = :candidateId " +
             "ORDER BY i.scheduledAt DESC")

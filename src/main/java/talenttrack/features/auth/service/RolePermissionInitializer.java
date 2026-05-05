@@ -13,10 +13,10 @@ import talenttrack.features.auth.repository.AppRoleRepository;
 import talenttrack.features.auth.repository.PermissionRepository;
 import talenttrack.features.auth.repository.RolePermissionRepository;
 
-/**
- * RolePermissionInitializer - Initializes the database with default roles and permissions
- * Runs on application startup to populate the app_roles, permissions, and role_permissions tables
- */
+
+ //RolePermissionInitializer - Initializes the database with default roles and permissions
+ //Runs on application startup to populate the app_roles, permissions, and role_permissions tables
+ 
 @Slf4j
 @Component
 @Order(1)

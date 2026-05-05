@@ -51,7 +51,7 @@ public class CandidateService {
             candidateCreationNotificationService.sendCandidateCreationEmail(savedCandidate);
         } catch (Exception e) {
             logger.error("[CandidateService] Failed to send candidate creation email for: {} - {}", savedCandidate.getEmail(), e.getMessage());
-            // Don't fail the candidate creation if email sending fails
+          
         }
 
         return CandidateResponse.fromEntity(savedCandidate);
@@ -73,8 +73,7 @@ public class CandidateService {
 
     /**
      * Paginated + filtered candidate listing.
-     * All filter params are optional — pass null to skip a filter.
-     */
+     * All filter params are optional — pass null to skip a filter. */
     @Transactional(readOnly = true)
     public PagedResponse<CandidateResponse> getAllPaged(String name, String email,
                                                         String skill, Pageable pageable) {

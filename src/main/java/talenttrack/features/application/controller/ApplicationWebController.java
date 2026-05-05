@@ -42,10 +42,10 @@ public class ApplicationWebController {
     private final JobService jobService;
     private final UserRepository userRepository;
 
-    // ══════════════════════════════════════════════════════════
     //  APPLICATIONS - LIST & MANAGE
-    // ══════════════════════════════════════════════════════════
 
+
+    
     @GetMapping
     public String applications(Model model, Authentication auth,
                                @RequestParam(required = false) String status,
@@ -174,9 +174,8 @@ public class ApplicationWebController {
         return "layouts/main";
     }
 
-    // ══════════════════════════════════════════════════════════
     //  SHARED LAYOUT SETUP
-    // ══════════════════════════════════════════════════════════
+    
 
     private void setupLayout(Model model, Authentication auth, String title, String contentFragment) {
         model.addAttribute("pageTitle", title);

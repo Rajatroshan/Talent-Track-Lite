@@ -22,8 +22,7 @@ import java.util.Map;
 public class GlobalExceptionHandler {
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    // ── 400 — Validation Errors ─────────────────────────────
-
+    // 400 — Validation Errors
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex,
                                                      HttpServletRequest request) {
@@ -43,7 +42,7 @@ public class GlobalExceptionHandler {
                         .build());
     }
 
-    // ── 400 — Missing Request Params ────────────────────────
+    // 400 — Missing Request Params 
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ApiError> handleMissingParam(MissingServletRequestParameterException ex,
@@ -57,7 +56,7 @@ public class GlobalExceptionHandler {
                         .build());
     }
 
-    // ── 400 — Type Mismatch (e.g., invalid enum value) ──────
+    //  400 — Type Mismatch (e.g., invalid enum value) 
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
@@ -78,7 +77,7 @@ public class GlobalExceptionHandler {
                         .build());
     }
 
-    // ── 400 — Business Logic Violations ─────────────────────
+    // 400 — Business Logic Violations 
 
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<ApiError> handleIllegalState(IllegalStateException ex,
@@ -92,7 +91,7 @@ public class GlobalExceptionHandler {
                         .build());
     }
 
-    // ── 401 — Bad Credentials (login failure) ───────────────
+    // 401 — Bad Credentials (login failure) 
 
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ApiError> handleBadCredentials(BadCredentialsException ex,
@@ -106,7 +105,7 @@ public class GlobalExceptionHandler {
                         .build());
     }
 
-    // ── 404 — Resource Not Found ────────────────────────────
+    // 404 — Resource Not Found 
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiError> handleNotFound(ResourceNotFoundException ex,
@@ -120,7 +119,7 @@ public class GlobalExceptionHandler {
                         .build());
     }
 
-    // ── 404 — Unknown Endpoints ─────────────────────────────
+    // 404 — Unknown Endpoints 
 
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiError> handleNoResource(NoResourceFoundException ex,
@@ -134,7 +133,7 @@ public class GlobalExceptionHandler {
                         .build());
     }
 
-    // ── 409 — Duplicate Resource ────────────────────────────
+    // 409 — Duplicate Resource 
 
     @ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity<ApiError> handleDuplicate(DuplicateResourceException ex,
@@ -148,7 +147,7 @@ public class GlobalExceptionHandler {
                         .build());
     }
 
-    // ── 500 — Catch-All ─────────────────────────────────────
+    //  500 — Catch-All 
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleGeneric(Exception ex,

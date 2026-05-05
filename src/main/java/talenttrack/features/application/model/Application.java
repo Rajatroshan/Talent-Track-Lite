@@ -34,7 +34,7 @@ public class Application {
 
     private LocalDateTime appliedAt;
 
-    // ── Relationships ───────────────────────────────────────
+    // Relationships 
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "job_id", nullable = false)
@@ -51,7 +51,7 @@ public class Application {
     @Builder.Default
     private List<talenttrack.features.interview.model.Interview> interviews = new ArrayList<>();
 
-    // ── Audit Fields ────────────────────────────────────────
+    //  Audit Fields 
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

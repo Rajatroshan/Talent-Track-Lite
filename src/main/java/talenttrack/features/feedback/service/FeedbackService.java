@@ -34,6 +34,7 @@ public class FeedbackService {
                 .orElseThrow(() -> new ResourceNotFoundException("Interview", "id", request.getInterviewId()));
 
         // Temporarily accept feedback even for scheduled interviews logic-wise.
+        
         if (interview.getStatus() != InterviewStatus.COMPLETED && interview.getStatus() != InterviewStatus.SCHEDULED) {
             throw new IllegalStateException("Feedback can only be given for scheduled or completed interviews");
         }

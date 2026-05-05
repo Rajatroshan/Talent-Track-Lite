@@ -3,9 +3,7 @@ package talenttrack.features.candidate.repository;
 import talenttrack.features.candidate.model.Candidate;
 import org.springframework.data.jpa.domain.Specification;
 
-/**
- * Dynamic query filters for Candidate entity.
- */
+/* Dynamic query filters for Candidate entity.*/
 public class CandidateSpecification {
 
     private CandidateSpecification() {}

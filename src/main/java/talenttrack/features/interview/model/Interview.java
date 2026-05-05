@@ -63,7 +63,7 @@ public class Interview {
     @Column(length = 500)
     private String googleMeetLink;
 
-    // ── Relationships ───────────────────────────────────────
+    // Relationships 
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "application_id", nullable = false)
@@ -80,7 +80,7 @@ public class Interview {
     @Builder.Default
     private List<talenttrack.features.feedback.model.Feedback> feedbacks = new ArrayList<>();
 
-    // ── Audit Fields ────────────────────────────────────────
+    // Audit Fields 
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

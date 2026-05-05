@@ -33,7 +33,7 @@ public class Feedback {
     @Column(columnDefinition = "TEXT")
     private String comments;
 
-    // ── Relationships ───────────────────────────────────────
+    // ── Relationships 
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "interview_id", nullable = false)
@@ -45,7 +45,7 @@ public class Feedback {
     @JsonIgnoreProperties({"postedJobs", "interviews", "feedbacks", "password"})
     private talenttrack.features.user.model.User givenBy;
 
-    // ── Audit Fields ────────────────────────────────────────
+    // ── Audit Fields 
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

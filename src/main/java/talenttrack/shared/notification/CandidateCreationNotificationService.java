@@ -14,10 +14,10 @@ import talenttrack.features.candidate.model.Candidate;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Service for sending candidate profile creation notification emails.
- * Sends confirmation email when a new candidate profile is created.
- */
+
+//  Service for sending candidate profile creation notification emails.
+//  Sends confirmation email when a new candidate profile is created.
+
 @Service
 @RequiredArgsConstructor
 public class CandidateCreationNotificationService {
@@ -25,13 +25,12 @@ public class CandidateCreationNotificationService {
 
     private final EmailService emailService;
 
-    /**
-     * Send candidate creation confirmation email.
-     * Includes candidate profile details and next steps.
-     *
-     * @param candidate The newly created candidate
-     * @return EmailNotificationLog entry
-     */
+    // 
+    //  Send candidate creation confirmation email.
+    //  Includes candidate profile details and next steps.
+    //   @param candidate The newly created candidate
+    //   @return EmailNotificationLog entry
+    //  
     public EmailNotificationLog sendCandidateCreationEmail(Candidate candidate) {
         logger.info("[CandidateCreationNotificationService] Preparing candidate creation email for: {} ({})", 
                 candidate.getFullName(), candidate.getEmail());
@@ -75,13 +74,13 @@ public class CandidateCreationNotificationService {
         }
     }
 
-    /**
-     * Send a profile update reminder to an existing candidate.
-     *
-     * @param candidate The candidate whose profile was updated
-     * @param updateMessage Details about what was updated
-     * @return EmailNotificationLog entry
-     */
+    // 
+    //   Send a profile update reminder to an existing candidate.
+    //  
+    //  @param candidate The candidate whose profile was updated
+    //  @param updateMessage Details about what was updated
+    //  @return EmailNotificationLog entry
+    //  
     public EmailNotificationLog sendProfileUpdateReminderEmail(Candidate candidate, String updateMessage) {
         logger.info("[CandidateCreationNotificationService] Sending profile update reminder to: {}", candidate.getEmail());
 

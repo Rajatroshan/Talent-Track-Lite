@@ -13,8 +13,8 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
-/**
- * Handles 403 Forbidden — when a user is authenticated but lacks the required role.
+/*
+  Handles 403 Forbidden — when a user is authenticated but lacks the required role.
  */
 @Component
 public class CustomAccessDeniedHandler implements AccessDeniedHandler {

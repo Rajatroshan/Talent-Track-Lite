@@ -68,7 +68,7 @@ public class DataSeeder implements CommandLineRunner {
 
         log.info("Seeding dummy data...");
 
-        // ── Load Roles from Database ────────────────────────
+        //  Load Roles from Database 
         // Wait for RolePermissionInitializer to complete first
         AppRole adminRole = appRoleRepository.findByName("ADMIN")
                 .orElseThrow(() -> new RuntimeException("ADMIN role not found. Ensure RolePermissionInitializer ran first."));
@@ -77,7 +77,7 @@ public class DataSeeder implements CommandLineRunner {
         AppRole interviewerRole = appRoleRepository.findByName("INTERVIEWER")
                 .orElseThrow(() -> new RuntimeException("INTERVIEWER role not found. Ensure RolePermissionInitializer ran first."));
 
-        // ── Users ───────────────────────────────────────────
+        // Users 
         User admin = userRepository.save(User.builder()
                 .fullName("Admin User")
                 .email("admin@talenttrack.com")
@@ -86,27 +86,27 @@ public class DataSeeder implements CommandLineRunner {
                 .build());
 
         User recruiter = userRepository.save(User.builder()
-                .fullName("Sarah Johnson")
+                .fullName("Roshni Gupta")
                 .email("recruiter@talenttrack.com")
                 .password(passwordEncoder.encode("1234"))
                 .role(recruiterRole)
                 .build());
 
         User interviewer1 = userRepository.save(User.builder()
-                .fullName("David Park")
+                .fullName("Aditya Sharma")
                 .email("interviewer@talenttrack.com")
                 .password(passwordEncoder.encode("1234"))
                 .role(interviewerRole)
                 .build());
 
         User interviewer2 = userRepository.save(User.builder()
-                .fullName("Jessica Williams")
-                .email("jessica@talenttrack.com")
+                .fullName("Rajat Sahu")
+                .email("rajat@talenttrack.com")
                 .password(passwordEncoder.encode("1234"))
                 .role(interviewerRole)
                 .build());
 
-        // ── Jobs ────────────────────────────────────────────
+        //  Jobs 
         Job job1 = jobRepository.save(Job.builder()
                 .title("Senior Frontend Developer")
                 .description("Build modern web interfaces using React and TypeScript")
@@ -152,50 +152,50 @@ public class DataSeeder implements CommandLineRunner {
                 .postedBy(recruiter)
                 .build());
 
-        // ── Candidates ──────────────────────────────────────
+        //  Candidates 
         Candidate c1 = candidateRepository.save(Candidate.builder()
-                .fullName("Alex Thompson")
-                .email("alex@example.com")
-                .phone("+1-555-0101")
+                .fullName("Priya Singh")
+                .email("priya@example.com")
+                .phone("+915558990101")
                 .skills("React, TypeScript, Node.js, CSS")
                 .build());
 
         Candidate c2 = candidateRepository.save(Candidate.builder()
-                .fullName("Maria Garcia")
-                .email("maria@example.com")
-                .phone("+1-555-0102")
+                .fullName("Praveen Kumar")
+                .email("praveen@example.com")
+                .phone("+915558990102")
                 .skills("Product Strategy, Agile, Jira, SQL")
                 .build());
 
         Candidate c3 = candidateRepository.save(Candidate.builder()
-                .fullName("James Kim")
-                .email("james@example.com")
-                .phone("+1-555-0103")
+                .fullName("Saurav Siddiqi")
+                .email("saurav@example.com")
+                .phone("+915558990103")
                 .skills("Figma, Sketch, User Research, Prototyping")
                 .build());
 
         Candidate c4 = candidateRepository.save(Candidate.builder()
-                .fullName("Ryan O'Brien")
-                .email("ryan@example.com")
-                .phone("+1-555-0104")
+                .fullName("Rayan Shaw")
+                .email("rayan@example.com")
+                .phone("+915558990104")
                 .skills("Java, Spring Boot, Docker, Kubernetes")
                 .build());
 
         Candidate c5 = candidateRepository.save(Candidate.builder()
-                .fullName("Emily Chen")
-                .email("emily@example.com")
-                .phone("+1-555-0105")
+                .fullName("Aarul Kumari")
+                .email("aarul@example.com")
+                .phone("+915558990105")
                 .skills("Python, SQL, Tableau, Data Analytics")
                 .build());
 
         Candidate c6 = candidateRepository.save(Candidate.builder()
-                .fullName("Priya Sharma")
-                .email("priya@example.com")
-                .phone("+1-555-0106")
+                .fullName("Riya Sharma")
+                .email("riya@example.com")
+                .phone("+915558990106")
                 .skills("Vue.js, Angular, GraphQL, REST APIs")
                 .build());
 
-        // ── Applications ────────────────────────────────────
+        //  Applications
         Application app1 = applicationRepository.save(Application.builder()
                 .job(job1).candidate(c1).status(ApplicationStatus.INTERVIEWING)
                 .appliedAt(LocalDateTime.of(2026, 3, 16, 9, 0)).build());
@@ -224,7 +224,7 @@ public class DataSeeder implements CommandLineRunner {
                 .job(job4).candidate(c1).status(ApplicationStatus.SHORTLISTED)
                 .appliedAt(LocalDateTime.of(2026, 4, 10, 9, 30)).build());
 
-        // ── Interviews ──────────────────────────────────────
+        // Interviews
         Interview i1 = interviewRepository.save(Interview.builder()
                 .application(app1).interviewer(interviewer1)
                 .scheduledAt(LocalDateTime.of(2026, 4, 15, 19, 30))
@@ -246,7 +246,7 @@ public class DataSeeder implements CommandLineRunner {
                 .round(2).status(InterviewStatus.SCHEDULED)
                 .notes("Second round - phone screen").build());
 
-        // ── Feedback ────────────────────────────────────────
+        // Feedback 
         feedbackRepository.save(Feedback.builder()
                 .interview(i3).givenBy(interviewer1)
                 .rating(4).verdict(FeedbackVerdict.YES)

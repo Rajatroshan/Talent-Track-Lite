@@ -31,9 +31,7 @@ import talenttrack.shared.dto.InterviewResponse;
 import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.model.enums.InterviewStatus;
 
-/**
- * Web Controller for Interview Management
- */
+/* Web Controller for Interview Management  */
 @Controller
 @RequestMapping("/interviews")
 @RequiredArgsConstructor
@@ -47,9 +45,9 @@ public class InterviewWebController {
     private final AppRoleRepository appRoleRepository;
     private final UserRepository userRepository;
 
-    // ══════════════════════════════════════════════════════════
+    
     //  INTERVIEWS - LIST & MANAGE
-    // ══════════════════════════════════════════════════════════
+
 
     @GetMapping
     public String interviews(Model model, Authentication auth,
@@ -166,9 +164,9 @@ public class InterviewWebController {
         return "layouts/main";
     }
 
-    // ══════════════════════════════════════════════════════════
+    
     //  SHARED LAYOUT SETUP
-    // ══════════════════════════════════════════════════════════
+
 
     private void setupLayout(Model model, Authentication auth, String title, String contentFragment) {
         model.addAttribute("pageTitle", title);

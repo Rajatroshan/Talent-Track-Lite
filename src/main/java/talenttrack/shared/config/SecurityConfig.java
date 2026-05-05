@@ -86,9 +86,7 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /**
-     * Chain 2: Web UI — session-based form login for Thymeleaf pages.
-     */
+    /*  Chain 2: Web UI — session-based form login for Thymeleaf pages */
     @Bean
     @Order(2)
     public SecurityFilterChain webFilterChain(HttpSecurity http) throws Exception {

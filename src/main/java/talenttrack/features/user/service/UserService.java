@@ -105,9 +105,9 @@ public class UserService {
                 .toList();
     }
 
-    /**
-     * Paginated + filtered user listing.
-     * All filter params are optional — pass null to skip a filter.
+    /*
+     Paginated + filtered user listing.
+      All filter params are optional — pass null to skip a filter.
      */
     @Transactional(readOnly = true)
     public PagedResponse<UserResponse> getAllPagedFiltered(String name, String email, String role, Boolean active, Pageable pageable) {

@@ -22,7 +22,7 @@ public class CandidateResponse {
     private LocalDateTime createdAt;
     private int applicationCount;
 
-    /** Returns skills as a list for th:each rendering */
+    /* Returns skills as a list for th:each rendering */
     public List<String> getSkillList() {
         if (skills == null || skills.isBlank()) return Collections.emptyList();
         return Arrays.stream(skills.split(","))

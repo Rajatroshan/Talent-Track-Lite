@@ -19,10 +19,10 @@ public class PagedResponse<T> {
     private boolean first;
     private boolean last;
 
-    /**
-     * Factory method — converts a Spring Data Page into a PagedResponse,
-     * mapping entities to DTOs via the provided mapper function.
-     */
+    
+    //   Factory method — converts a Spring Data Page into a PagedResponse,
+    //   mapping entities to DTOs via the provided mapper function.
+    
     public static <E, D> PagedResponse<D> from(Page<E> page, Function<E, D> mapper) {
         return PagedResponse.<D>builder()
                 .content(page.getContent().stream().map(mapper).toList())

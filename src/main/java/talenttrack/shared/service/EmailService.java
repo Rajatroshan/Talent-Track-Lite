@@ -23,10 +23,10 @@ import talenttrack.shared.repository.EmailNotificationLogRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Service for sending and managing email notifications.
- * Provides async email sending, template rendering, logging, and retry logic.
- */
+
+// Service for sending and managing email notifications.
+ //Provides async email sending, template rendering, logging, and retry logic.
+ 
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -49,12 +49,12 @@ public class EmailService {
     @Value("${app.email.throttle-duration-ms:1000}")
     private long throttleDurationMs;
 
-    /**
-     * Send an email notification. Can be synchronous or asynchronous based on EmailRequest configuration.
-     *
-     * @param emailRequest The email request containing recipient and content details
-     * @return The saved EmailNotificationLog entry
-     */
+    // 
+    //   Send an email notification. Can be synchronous or asynchronous based on EmailRequest configuration.
+    //  
+    //   @param emailRequest The email request containing recipient and content details
+    //   @return The saved EmailNotificationLog entry
+    //  
     public EmailNotificationLog sendEmail(EmailRequest emailRequest) {
         if (!emailEnabled) {
             logger.warn("[EmailService] Email sending is disabled");
@@ -69,9 +69,7 @@ public class EmailService {
         }
     }
 
-    /**
-     * Send email synchronously (blocking call).
-     */
+    //Send email synchronously (blocking call).
     @Transactional
     public EmailNotificationLog sendEmailSync(EmailRequest emailRequest) {
         logger.info("[EmailService] Sending email synchronously to: {}", emailRequest.getRecipientEmail());
@@ -110,10 +108,10 @@ public class EmailService {
         return emailNotificationLogRepository.save(log);
     }
 
-    /**
-     * Send email asynchronously (non-blocking call).
-     * This method is marked with @Async to run in a separate thread pool.
-     */
+    
+     // Send email asynchronously (non-blocking call).
+     // This method is marked with @Async to run in a separate thread pool.
+     
     @Async
     public void sendEmailAsync(EmailRequest emailRequest) {
         logger.debug("[EmailService] Queuing email for async sending to: {}", emailRequest.getRecipientEmail());
@@ -128,10 +126,10 @@ public class EmailService {
         }
     }
 
-    /**
-     * Retry sending failed emails.
-     * Called periodically or manually to retry emails that failed.
-     */
+    // 
+    //   Retry sending failed emails.
+    //   Called periodically or manually to retry emails that failed.
+    //  
     @Async
     public void retryFailedEmails() {
         logger.info("[EmailService] Starting retry of failed emails");
@@ -165,13 +163,11 @@ public class EmailService {
         logger.info("[EmailService] Email retry process completed");
     }
 
-    /**
-     * Render an email template using Thymeleaf.
-     *
-     * @param templateName Name of the template file (without .html extension)
-     * @param variables Variables to be used in template
-     * @return Rendered HTML content
-     */
+    //  Render an email template using Thymeleaf.
+    // templateName Name of the template file (without .html extension)
+    //  variables Variables to be used in template
+    //   Rendered HTML content
+    //  
     public String renderTemplate(String templateName, java.util.Map<String, Object> variables) {
         try {
             logger.debug("[EmailService] Rendering template: {}", templateName);
@@ -194,9 +190,9 @@ public class EmailService {
         }
     }
 
-    /**
-     * Send a MIME email (HTML and plain text support).
-     */
+    
+     // Send a MIME email (HTML and plain text support).
+     
     private void sendMimeEmail(String to, String subject, String htmlContent, boolean isHtml)
             throws MessagingException, java.io.UnsupportedEncodingException {
         MimeMessage message = mailSender.createMimeMessage();
@@ -215,10 +211,10 @@ public class EmailService {
         mailSender.send(message);
     }
 
-    /**
-     * Check if we should skip sending this email (deduplication).
-     * Avoids sending duplicate emails within a specific time window.
-     */
+    
+    //  Check if we should skip sending this email (deduplication).
+     //Avoids sending duplicate emails within a specific time window.
+     
     private boolean shouldSkipDuplicateEmail(EmailRequest emailRequest) {
         if (emailRequest.getNotificationType() == null) {
             return false;
@@ -233,9 +229,9 @@ public class EmailService {
         );
     }
 
-    /**
-     * Create a log entry for an email request (initial state: PENDING).
-     */
+    // 
+    //   Create a log entry for an email request (initial state: PENDING).
+    //  
     private EmailNotificationLog createLog(EmailRequest emailRequest) {
         return EmailNotificationLog.builder()
                 .notificationType(emailRequest.getNotificationType())
@@ -250,17 +246,15 @@ public class EmailService {
                 .build();
     }
 
-    /**
-     * Create a pending log entry for async emails.
-     */
+    
+    // Create a pending log entry for async emails.
     private EmailNotificationLog createPendingLog(EmailRequest emailRequest) {
         EmailNotificationLog log = createLog(emailRequest);
         return emailNotificationLogRepository.save(log);
     }
 
-    /**
-     * Create a skipped log entry (for duplicate emails).
-     */
+    
+    //   Create a skipped log entry (for duplicate emails).
     private EmailNotificationLog createSkippedLog(EmailRequest emailRequest) {
         EmailNotificationLog log = createLog(emailRequest);
         log.setEmailStatus(EmailStatus.BOUNCED);
@@ -268,9 +262,8 @@ public class EmailService {
         return emailNotificationLogRepository.save(log);
     }
 
-    /**
-     * Apply throttling to prevent email flooding.
-     */
+    
+     //Apply throttling to prevent email flooding.
     private void throttleIfNeeded() {
         try {
             if (throttleDurationMs > 0) {
@@ -282,9 +275,9 @@ public class EmailService {
         }
     }
 
-    /**
-     * Convert HTML content to plain text for email fallback.
-     */
+    
+     // Convert HTML content to plain text for email fallback.
+     
     private String stripHtmlToPlainText(String html) {
         if (html == null) return "";
         return html.replaceAll("<[^>]*>", "")
@@ -295,9 +288,9 @@ public class EmailService {
                 .trim();
     }
 
-    /**
-     * Get support email address.
-     */
+    
+     // Get support email address.
+     
     @Value("${app.email.support-email:support@talenttrack.com}")
     private String supportEmailValue;
 
@@ -305,11 +298,10 @@ public class EmailService {
         return supportEmailValue;
     }
 
-    // ── Admin / Reporting Methods ────────────────────────────
+    //  Admin / Reporting Methods 
 
-    /**
-     * Get email statistics.
-     */
+    
+     //Get email statistics.
     @Transactional(readOnly = true)
     public java.util.Map<String, Long> getEmailStatistics() {
         java.util.Map<String, Long> stats = new java.util.HashMap<>();
@@ -319,17 +311,15 @@ public class EmailService {
         return stats;
     }
 
-    /**
-     * Get all email logs for a recipient.
-     */
+    
+     // Get all email logs for a recipient.
     @Transactional(readOnly = true)
     public List<EmailNotificationLog> getEmailLogsForRecipient(String email) {
         return emailNotificationLogRepository.findByRecipientEmail(email);
     }
 
-    /**
-     * Get failed emails for a recipient.
-     */
+    
+     // Get failed emails for a recipient.
     @Transactional(readOnly = true)
     public List<EmailNotificationLog> getFailedEmailsForRecipient(String email) {
         return emailNotificationLogRepository.findByRecipientEmailAndEmailStatus(email, EmailStatus.FAILED, 

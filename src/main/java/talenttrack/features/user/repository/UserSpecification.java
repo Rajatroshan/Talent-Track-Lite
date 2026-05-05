@@ -4,8 +4,8 @@ import talenttrack.features.user.model.User;
 import org.springframework.data.jpa.domain.Specification;
 
 /**
- * Dynamic query filters for User entity.
- * Combine with .and() for multi-filter queries.
+ Dynamic query filters for User entity.
+ Combine with .and() for multi-filter queries.
  */
 public class UserSpecification {
 
