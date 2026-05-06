@@ -21,7 +21,6 @@ public class JwtService {
     @Value("${app.jwt.expiration}")
     private long expirationMs;
 
-    // Token Generation 
 
     public String generateToken(UserDetails userDetails) {
         return generateToken(new HashMap<>(), userDetails);
@@ -37,14 +36,12 @@ public class JwtService {
                 .compact();
     }
 
-    //Token Validation 
 
     public boolean isTokenValid(String token, UserDetails userDetails) {
         final String username = extractUsername(token);
         return username.equals(userDetails.getUsername()) && !isTokenExpired(token);
     }
 
-    // Claims Extraction
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
@@ -59,7 +56,6 @@ public class JwtService {
         return claimsResolver.apply(claims);
     }
 
-    // Internal Helpers
 
     private Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()

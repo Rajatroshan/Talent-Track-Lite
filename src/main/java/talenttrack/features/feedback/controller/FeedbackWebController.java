@@ -29,7 +29,7 @@ import talenttrack.shared.dto.InterviewResponse;
 import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.model.enums.FeedbackVerdict;
 
-/* Web Controller for Feedback Management */
+
 @Controller
 @RequestMapping("/feedback")
 @RequiredArgsConstructor
@@ -39,8 +39,6 @@ public class FeedbackWebController {
     private final FeedbackService feedbackService;
     private final InterviewService interviewService;
     private final UserRepository userRepository;
-
-    //  FEEDBACK - LIST & MANAGE
    
 
     @GetMapping
@@ -177,8 +175,6 @@ public class FeedbackWebController {
         model.addAttribute("feedback", fb);
         return "layouts/main";
     }
-
-    //  SHARED LAYOUT SETUP
     
 
     private void setupLayout(Model model, Authentication auth, String title, String contentFragment) {

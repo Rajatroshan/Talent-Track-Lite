@@ -28,9 +28,8 @@ import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.exception.DuplicateResourceException;
 import talenttrack.shared.model.enums.ApplicationStatus;
 
-/**
- * Web Controller for Application Management
- */
+
+// Application Management
 @Controller
 @RequestMapping("/applications")
 @RequiredArgsConstructor
@@ -41,10 +40,6 @@ public class ApplicationWebController {
     private final CandidateService candidateService;
     private final JobService jobService;
     private final UserRepository userRepository;
-
-    //  APPLICATIONS - LIST & MANAGE
-
-
     
     @GetMapping
     public String applications(Model model, Authentication auth,
@@ -173,8 +168,6 @@ public class ApplicationWebController {
         model.addAttribute("app", app);
         return "layouts/main";
     }
-
-    //  SHARED LAYOUT SETUP
     
 
     private void setupLayout(Model model, Authentication auth, String title, String contentFragment) {

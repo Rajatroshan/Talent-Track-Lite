@@ -12,15 +12,11 @@ public class TalenttrackerApplication {
 	private static final Logger logger = LoggerFactory.getLogger(TalenttrackerApplication.class);
 
 	public static void main(String[] args) {
-		logger.info("▶ ═══════════════════════════════════════════════════════════");
-		logger.info("▶ Starting TalentTrack Application");
-		logger.info("▶ ═══════════════════════════════════════════════════════════");
 		SpringApplication.run(TalenttrackerApplication.class, args);
-		logger.info("✓ ═══════════════════════════════════════════════════════════");
 		logger.info("✓ TalentTrack Application Started Successfully!");
 		logger.info("✓ Server running on http://localhost:8080");
 		logger.info("✓ Swagger UI: http://localhost:8080/swagger-ui.html");
-		logger.info("✓ ═══════════════════════════════════════════════════════════");
+		
 	}
 
 }

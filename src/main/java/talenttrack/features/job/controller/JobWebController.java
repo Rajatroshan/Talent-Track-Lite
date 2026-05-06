@@ -25,7 +25,6 @@ import talenttrack.shared.dto.JobResponse;
 import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.model.enums.JobStatus;
 
-/* Web Controller for Job Management*/
 @Controller
 @RequestMapping("/jobs")
 @RequiredArgsConstructor
@@ -34,9 +33,6 @@ public class JobWebController {
 
     private final JobService jobService;
     private final UserRepository userRepository;
-
-    
-    //  JOBS - LIST & MANAGE
     
 
     @GetMapping
@@ -160,9 +156,6 @@ public class JobWebController {
         return "layouts/main";
     }
 
-    
-    //  SHARED LAYOUT SETUP
-  
 
     private void setupLayout(Model model, Authentication auth, String title, String contentFragment) {
         model.addAttribute("pageTitle", title);

@@ -15,10 +15,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * RolePermission - Junction table to map roles to permissions
- * Many-to-many relationship between AppRole and Permission
- */
+
 @Entity
 @Table(name = "role_permissions", uniqueConstraints = @UniqueConstraint(columnNames = {"role_id", "permission_id"}))
 @Getter @Setter

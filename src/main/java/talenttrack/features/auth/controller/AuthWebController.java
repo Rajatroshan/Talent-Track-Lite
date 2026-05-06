@@ -29,8 +29,6 @@ public class AuthWebController {
     private final AppRoleRepository appRoleRepository;
     private final UserRepository userRepository;
 
-    //  LOGIN & REGISTER
-
     @GetMapping("/login")
     public String loginPage() {
         logger.info("[AuthWebController] GET /login - Displaying login page");
@@ -59,9 +57,6 @@ public class AuthWebController {
             return "redirect:/register";
         }
     }
-
-    //  SHARED LAYOUT SETUP
-
 
     private void setupLayout(Model model, Authentication auth, String title, String contentFragment) {
         model.addAttribute("pageTitle", title);

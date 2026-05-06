@@ -24,7 +24,7 @@ public class Feedback {
     private Long id;
 
     @Column(nullable = false)
-    private Integer rating; // 1–5 scale
+    private Integer rating; 
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -33,7 +33,6 @@ public class Feedback {
     @Column(columnDefinition = "TEXT")
     private String comments;
 
-    // ── Relationships 
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "interview_id", nullable = false)
@@ -44,8 +43,6 @@ public class Feedback {
     @JoinColumn(name = "given_by", nullable = false)
     @JsonIgnoreProperties({"postedJobs", "interviews", "feedbacks", "password"})
     private talenttrack.features.user.model.User givenBy;
-
-    // ── Audit Fields 
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

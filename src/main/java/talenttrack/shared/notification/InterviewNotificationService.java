@@ -17,10 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Service for sending interview-related notification emails.
- * Sends emails to both candidates and interviewers for interview scheduling and updates.
- */
+
 @Service
 @RequiredArgsConstructor
 public class InterviewNotificationService {
@@ -31,12 +28,7 @@ public class InterviewNotificationService {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("MMMM dd, yyyy");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("h:mm a");
 
-    /**
-     * Send interview scheduled notification to both candidate and interviewer.
-     *
-     * @param interview The scheduled interview
-     * @return List of EmailNotificationLog entries (one for candidate, one for interviewer)
-     */
+   
     public List<EmailNotificationLog> sendInterviewScheduledEmails(Interview interview) {
         logger.info("[InterviewNotificationService] Preparing scheduled notification for interview: {} (Candidate: {}, Interviewer: {})", 
                 interview.getId(), 
@@ -46,7 +38,7 @@ public class InterviewNotificationService {
         List<EmailNotificationLog> logs = new ArrayList<>();
 
         try {
-            // Extract common information
+           
             String candidateName = interview.getApplication().getCandidate().getFullName();
             String candidateEmail = interview.getApplication().getCandidate().getEmail();
             String jobTitle = interview.getApplication().getJob().getTitle();
@@ -56,10 +48,10 @@ public class InterviewNotificationService {
             String interviewTime = interview.getScheduledAt().format(TIME_FORMATTER) + 
                     " - " + interview.getScheduledAt().plusHours(1).format(TIME_FORMATTER);
 
-            // Determine interview type
+           
             String interviewType = determineInterviewType(interview.getRound());
 
-            // ── Email to Candidate ──────────────────────────────────────
+           
 
             Map<String, Object> candidateVariables = new HashMap<>();
             candidateVariables.put("recipientName", candidateName);
@@ -90,7 +82,6 @@ public class InterviewNotificationService {
             EmailNotificationLog candidateLog = emailService.sendEmail(candidateEmailRequest);
             logs.add(candidateLog);
 
-            // ── Email to Interviewer ────────────────────────────────────
 
             Map<String, Object> interviewerVariables = new HashMap<>();
             interviewerVariables.put("recipientName", interviewerName);
@@ -131,13 +122,7 @@ public class InterviewNotificationService {
         return logs;
     }
 
-    /**
-     * Send interview updated notification to both candidate and interviewer.
-     *
-     * @param interview The updated interview
-     * @param changedFields Map of changed fields with old and new values
-     * @return List of EmailNotificationLog entries
-     */
+
     public List<EmailNotificationLog> sendInterviewUpdatedEmails(Interview interview, Map<String, Map<String, String>> changedFields) {
         logger.info("[InterviewNotificationService] Preparing update notification for interview: {}", interview.getId());
 
@@ -186,7 +171,7 @@ public class InterviewNotificationService {
             EmailNotificationLog candidateLog = emailService.sendEmail(candidateEmailRequest);
             logs.add(candidateLog);
 
-            // ── Email to Interviewer ────────────────────────────────────
+         
 
             Map<String, Object> interviewerVariables = new HashMap<>();
             interviewerVariables.put("recipientName", interviewerName);
@@ -226,13 +211,7 @@ public class InterviewNotificationService {
         return logs;
     }
 
-    /**
-     * Send interview cancellation notification.
-     *
-     * @param interview The cancelled interview
-     * @param cancellationReason Reason for cancellation
-     * @return List of EmailNotificationLog entries
-     */
+
     public List<EmailNotificationLog> sendInterviewCancelledEmails(Interview interview, String cancellationReason) {
         logger.info("[InterviewNotificationService] Sending cancellation notification for interview: {}", interview.getId());
 
@@ -243,7 +222,6 @@ public class InterviewNotificationService {
             String candidateEmail = interview.getApplication().getCandidate().getEmail();
             String jobTitle = interview.getApplication().getJob().getTitle();
 
-            // Email to candidate
             EmailRequest candidateEmailRequest = EmailRequest.builder()
                     .recipientEmail(candidateEmail)
                     .recipientName(candidateName)
@@ -258,7 +236,7 @@ public class InterviewNotificationService {
 
             logs.add(emailService.sendEmail(candidateEmailRequest));
 
-            // Email to interviewer
+
             EmailRequest interviewerEmailRequest = EmailRequest.builder()
                     .recipientEmail(interview.getInterviewer().getEmail())
                     .recipientName(interview.getInterviewer().getFullName())
@@ -282,9 +260,7 @@ public class InterviewNotificationService {
         return logs;
     }
 
-    /**
-     * Determine interview type based on round number.
-     */
+
     private String determineInterviewType(Integer round) {
         if (round == null || round == 1) {
             return "Initial Screening";
@@ -299,9 +275,6 @@ public class InterviewNotificationService {
         }
     }
 
-    /**
-     * Convert changed fields map to email-friendly format.
-     */
     private List<Map<String, String>> convertChangesToEmailFormat(Map<String, Map<String, String>> changedFields) {
         List<Map<String, String>> result = new ArrayList<>();
         if (changedFields != null) {

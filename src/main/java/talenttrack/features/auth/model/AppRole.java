@@ -24,8 +24,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 
- //AppRole - Database-driven role model
- // Replaces the hardcoded Role enum for flexible role management
  // Stores role definitions and their associated permissions
  
 @Entity
@@ -42,7 +40,7 @@ public class AppRole {
     private Long id;
 
     @Column(nullable = false, unique = true)
-    private String name; // e.g., "ADMIN", "RECRUITER", "INTERVIEWER"
+    private String name; // "ADMIN", "RECRUITER", "INTERVIEWER"
 
     @Column(length = 500)
     private String description;

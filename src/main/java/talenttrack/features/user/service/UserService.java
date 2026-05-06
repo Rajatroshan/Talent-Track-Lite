@@ -44,7 +44,6 @@ public class UserService {
         AppRole role = appRoleRepository.findByName(request.getRole())
                 .orElseThrow(() -> new ResourceNotFoundException("Role", "name", request.getRole()));
 
-        // Store plain password before encoding
         String plainPassword = request.getPassword();
 
         User user = User.builder()
@@ -57,12 +56,10 @@ public class UserService {
         User savedUser = userRepository.save(user);
         logger.info("[UserService] User registered successfully - ID: {}, Email: {}, Role: {}", savedUser.getId(), savedUser.getEmail(), savedUser.getRole().getName());
 
-        // Send registration email
         try {
             userRegistrationNotificationService.sendRegistrationEmail(savedUser, plainPassword);
         } catch (Exception e) {
             logger.error("[UserService] Failed to send registration email for user: {} - {}", savedUser.getEmail(), e.getMessage());
-            // Don't fail the registration if email sending fails, just log the error
         }
 
         return UserResponse.fromEntity(savedUser);
@@ -105,10 +102,7 @@ public class UserService {
                 .toList();
     }
 
-    /*
-     Paginated + filtered user listing.
-      All filter params are optional — pass null to skip a filter.
-     */
+
     @Transactional(readOnly = true)
     public PagedResponse<UserResponse> getAllPagedFiltered(String name, String email, String role, Boolean active, Pageable pageable) {
         Specification<User> spec = Specification
@@ -149,7 +143,6 @@ public class UserService {
 
         User savedUser = userRepository.save(user);
 
-        // Send registration email
         try {
             if ("ADMIN".equals(role.getName())) {
                 userRegistrationNotificationService.sendAdminWelcomeEmail(savedUser, plainPassword);
@@ -158,7 +151,6 @@ public class UserService {
             }
         } catch (Exception e) {
             logger.error("[UserService] Failed to send registration email for user: {} - {}", savedUser.getEmail(), e.getMessage());
-            // Don't fail the user creation if email sending fails
         }
 
         return UserResponse.fromEntity(savedUser);
@@ -185,7 +177,6 @@ public class UserService {
 
         User updatedUser = userRepository.save(user);
         
-        // Send update notification email if password was changed
         if (passwordChanged && plainPassword != null) {
             try {
                 logger.info("[UserService] Sending update email for user: {}", updatedUser.getEmail());
@@ -196,7 +187,6 @@ public class UserService {
                 }
             } catch (Exception e) {
                 logger.error("[UserService] Failed to send update email for user: {} - {}", updatedUser.getEmail(), e.getMessage());
-                // Don't fail the user update if email sending fails
             }
         }
 
@@ -223,7 +213,6 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
-        // Prevent deleting the last admin
         if ("ADMIN".equals(user.getRole().getName())) {
             long adminCount = userRepository.findAll().stream()
                     .filter(u -> "ADMIN".equals(u.getRole().getName())).count();
@@ -232,7 +221,6 @@ public class UserService {
             }
         }
 
-        // Deactivate instead of hard delete to preserve data integrity
         user.setActive(false);
         userRepository.save(user);
     }

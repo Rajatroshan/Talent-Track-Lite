@@ -31,10 +31,6 @@ import talenttrack.shared.model.enums.FeedbackVerdict;
 import talenttrack.shared.model.enums.InterviewStatus;
 import talenttrack.shared.model.enums.JobStatus;
 
-/**
- * Seeds dummy data on startup for frontend development.
- * Only inserts if the database is empty.
- */
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -68,8 +64,7 @@ public class DataSeeder implements CommandLineRunner {
 
         log.info("Seeding dummy data...");
 
-        //  Load Roles from Database 
-        // Wait for RolePermissionInitializer to complete first
+   
         AppRole adminRole = appRoleRepository.findByName("ADMIN")
                 .orElseThrow(() -> new RuntimeException("ADMIN role not found. Ensure RolePermissionInitializer ran first."));
         AppRole recruiterRole = appRoleRepository.findByName("RECRUITER")
@@ -77,7 +72,7 @@ public class DataSeeder implements CommandLineRunner {
         AppRole interviewerRole = appRoleRepository.findByName("INTERVIEWER")
                 .orElseThrow(() -> new RuntimeException("INTERVIEWER role not found. Ensure RolePermissionInitializer ran first."));
 
-        // Users 
+     
         User admin = userRepository.save(User.builder()
                 .fullName("Admin User")
                 .email("admin@talenttrack.com")
@@ -106,7 +101,7 @@ public class DataSeeder implements CommandLineRunner {
                 .role(interviewerRole)
                 .build());
 
-        //  Jobs 
+
         Job job1 = jobRepository.save(Job.builder()
                 .title("Senior Frontend Developer")
                 .description("Build modern web interfaces using React and TypeScript")
@@ -119,7 +114,7 @@ public class DataSeeder implements CommandLineRunner {
         Job job2 = jobRepository.save(Job.builder()
                 .title("Product Manager")
                 .description("Lead product strategy and roadmap for enterprise clients")
-                .location("New York, NY")
+                .location("Pune")
                 .department("Product")
                 .status(JobStatus.OPEN)
                 .postedBy(recruiter)
@@ -128,7 +123,7 @@ public class DataSeeder implements CommandLineRunner {
         Job job3 = jobRepository.save(Job.builder()
                 .title("UX Designer")
                 .description("Design intuitive user experiences for web and mobile")
-                .location("San Francisco, CA")
+                .location("Pune")
                 .department("Design")
                 .status(JobStatus.OPEN)
                 .postedBy(recruiter)
@@ -152,7 +147,7 @@ public class DataSeeder implements CommandLineRunner {
                 .postedBy(recruiter)
                 .build());
 
-        //  Candidates 
+     
         Candidate c1 = candidateRepository.save(Candidate.builder()
                 .fullName("Priya Singh")
                 .email("priya@example.com")
@@ -195,7 +190,7 @@ public class DataSeeder implements CommandLineRunner {
                 .skills("Vue.js, Angular, GraphQL, REST APIs")
                 .build());
 
-        //  Applications
+    
         Application app1 = applicationRepository.save(Application.builder()
                 .job(job1).candidate(c1).status(ApplicationStatus.INTERVIEWING)
                 .appliedAt(LocalDateTime.of(2026, 3, 16, 9, 0)).build());
@@ -224,7 +219,7 @@ public class DataSeeder implements CommandLineRunner {
                 .job(job4).candidate(c1).status(ApplicationStatus.SHORTLISTED)
                 .appliedAt(LocalDateTime.of(2026, 4, 10, 9, 30)).build());
 
-        // Interviews
+       
         Interview i1 = interviewRepository.save(Interview.builder()
                 .application(app1).interviewer(interviewer1)
                 .scheduledAt(LocalDateTime.of(2026, 4, 15, 19, 30))
@@ -246,7 +241,6 @@ public class DataSeeder implements CommandLineRunner {
                 .round(2).status(InterviewStatus.SCHEDULED)
                 .notes("Second round - phone screen").build());
 
-        // Feedback 
         feedbackRepository.save(Feedback.builder()
                 .interview(i3).givenBy(interviewer1)
                 .rating(4).verdict(FeedbackVerdict.YES)

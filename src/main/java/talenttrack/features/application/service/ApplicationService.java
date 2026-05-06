@@ -67,7 +67,6 @@ public class ApplicationService {
         } catch (Exception e) {
             logger.error("[ApplicationService] Failed to send application submission email for application: {} - {}", 
                     savedApplication.getId(), e.getMessage());
-            // Don't fail the application creation if email sending fails
         }
 
         return ApplicationResponse.fromEntity(savedApplication);

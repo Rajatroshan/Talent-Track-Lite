@@ -41,10 +41,10 @@ public class Permission {
     private String description;
 
     @Column(nullable = false)
-    private String module; // e.g., "USER_MANAGEMENT", "JOB_MANAGEMENT", "CANDIDATE_MANAGEMENT"
+    private String module; // "USER_MANAGEMENT", "JOB_MANAGEMENT", "CANDIDATE_MANAGEMENT"
 
     @Column(nullable = false)
-    private String action; // e.g., "CREATE", "READ", "UPDATE", "DELETE"
+    private String action; // "CREATE", "READ", "UPDATE", "DELETE"
 
     @OneToMany(mappedBy = "permission")
     @Builder.Default

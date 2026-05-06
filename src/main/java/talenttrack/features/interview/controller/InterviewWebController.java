@@ -31,7 +31,6 @@ import talenttrack.shared.dto.InterviewResponse;
 import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.model.enums.InterviewStatus;
 
-/* Web Controller for Interview Management  */
 @Controller
 @RequestMapping("/interviews")
 @RequiredArgsConstructor
@@ -46,9 +45,6 @@ public class InterviewWebController {
     private final UserRepository userRepository;
 
     
-    //  INTERVIEWS - LIST & MANAGE
-
-
     @GetMapping
     public String interviews(Model model, Authentication auth,
                              @RequestParam(required = false) String status,
@@ -163,9 +159,6 @@ public class InterviewWebController {
         model.addAttribute("interview", interview);
         return "layouts/main";
     }
-
-    
-    //  SHARED LAYOUT SETUP
 
 
     private void setupLayout(Model model, Authentication auth, String title, String contentFragment) {
