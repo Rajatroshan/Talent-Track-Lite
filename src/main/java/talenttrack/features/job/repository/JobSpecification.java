@@ -4,10 +4,7 @@ import talenttrack.features.job.model.Job;
 import talenttrack.shared.model.enums.JobStatus;
 import org.springframework.data.jpa.domain.Specification;
 
-/*
-  Dynamic query filters for Job entity.
-  Combine with .and() for multi-filter queries.
- */
+
 public class JobSpecification {
 
     private JobSpecification() {}

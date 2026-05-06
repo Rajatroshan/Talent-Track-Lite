@@ -21,7 +21,6 @@ public class ApplicationResponse {
     private LocalDateTime appliedAt;
     private LocalDateTime createdAt;
 
-    /* Formatted date for templates */
     public String getAppliedDate() {
         return appliedAt != null
                 ? appliedAt.format(DateTimeFormatter.ofPattern("MMM d, yyyy"))

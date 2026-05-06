@@ -23,10 +23,7 @@ import lombok.Setter;
 import talenttrack.shared.model.enums.EmailStatus;
 import talenttrack.shared.model.enums.NotificationType;
 
-/**
- * Entity to track all email notifications sent by the system.
- * Provides audit trail and delivery status for troubleshooting and reporting.
- */
+
 @Entity
 @Table(name = "email_notification_logs",
        indexes = {
@@ -68,9 +65,7 @@ public class EmailNotificationLog {
     private EmailStatus emailStatus = EmailStatus.PENDING;
 
     
-    //   Identifier for the related entity (e.g., userId, candidateId, applicationId, interviewId).
-    //   Format: "entityType:entityId" (e.g., "user:123", "interview:456")
-    //  
+    
     @Column
     private String relatedEntityRef;
 
@@ -79,47 +74,39 @@ public class EmailNotificationLog {
     private String errorMessage;
 
     
-     // Number of retry attempts made.
     @Builder.Default
     private Integer retryCount = 0;
 
 
-     // Maximum number of retries allowed (default: 3).
     @Builder.Default
     private Integer maxRetries = 3;
 
-    // Timestamp when email was actually sent (not null only if status is SENT).
      
     @Column
     private LocalDateTime sentAt;
 
-     //Timestamp when last retry was attempted.
      
     @Column
     private LocalDateTime lastRetryAt;
 
-    //Audit Fields 
 
     @CreatedDate
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    // Helper Methods
-     // Checks if this email can be retried.
+ 
     
     public boolean canRetry() {
         return emailStatus == EmailStatus.FAILED && retryCount < maxRetries;
     }
 
-   
-     // Records a retry attempt.
+
     
     public void recordRetryAttempt() {
         this.retryCount++;
         this.lastRetryAt = LocalDateTime.now();
     }
 
-    //Marks email as successfully sent.
     
     public void markAsSent() {
         this.emailStatus = EmailStatus.SENT;
@@ -127,7 +114,6 @@ public class EmailNotificationLog {
         this.errorMessage = null;
     }
     
-     //Marks email as failed with an error message.
      
     public void markAsFailed(String errorMsg) {
         this.emailStatus = EmailStatus.FAILED;

@@ -46,7 +46,6 @@ public class CandidateService {
         Candidate savedCandidate = candidateRepository.save(candidate);
         logger.info("[CandidateService] Candidate created successfully - ID: {}, Email: {}", savedCandidate.getId(), savedCandidate.getEmail());
 
-        // Send candidate creation confirmation email
         try {
             candidateCreationNotificationService.sendCandidateCreationEmail(savedCandidate);
         } catch (Exception e) {
@@ -71,9 +70,7 @@ public class CandidateService {
                 .toList();
     }
 
-    /**
-     * Paginated + filtered candidate listing.
-     * All filter params are optional — pass null to skip a filter. */
+    
     @Transactional(readOnly = true)
     public PagedResponse<CandidateResponse> getAllPaged(String name, String email,
                                                         String skill, Pageable pageable) {

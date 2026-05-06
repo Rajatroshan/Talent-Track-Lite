@@ -1,7 +1,4 @@
-// ════════════════════════════════════════════════════════════
-// TalentTrack — Modern Client-side JavaScript
-// Professional Talent Management Dashboard
-// ════════════════════════════════════════════════════════════
+
 
 document.addEventListener('DOMContentLoaded', function () {
     // Initialize: Highlight active sidebar link based on current path
@@ -11,9 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initializeTooltips();
 });
 
-/**
- * Highlights the active sidebar navigation item based on current URL
- */
+
 function initializeSidebarActive() {
     const currentPath = window.location.pathname;
     
@@ -30,9 +25,7 @@ function initializeSidebarActive() {
     });
 }
 
-/**
- * Initialize Bootstrap tooltips if available
- */
+
 function initializeTooltips() {
     // Check if Bootstrap is available
     if (typeof bootstrap !== 'undefined') {

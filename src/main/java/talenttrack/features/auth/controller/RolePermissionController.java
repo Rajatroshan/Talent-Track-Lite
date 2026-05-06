@@ -16,9 +16,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-
- //RolePermissionController - REST API endpoints for managing roles and permissions
- // Only accessible to ADMIN users
  
  
 @Slf4j

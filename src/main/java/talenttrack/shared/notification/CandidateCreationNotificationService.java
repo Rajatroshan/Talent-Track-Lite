@@ -15,9 +15,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-//  Service for sending candidate profile creation notification emails.
-//  Sends confirmation email when a new candidate profile is created.
-
 @Service
 @RequiredArgsConstructor
 public class CandidateCreationNotificationService {
@@ -25,18 +22,12 @@ public class CandidateCreationNotificationService {
 
     private final EmailService emailService;
 
-    // 
-    //  Send candidate creation confirmation email.
-    //  Includes candidate profile details and next steps.
-    //   @param candidate The newly created candidate
-    //   @return EmailNotificationLog entry
-    //  
+   
     public EmailNotificationLog sendCandidateCreationEmail(Candidate candidate) {
         logger.info("[CandidateCreationNotificationService] Preparing candidate creation email for: {} ({})", 
                 candidate.getFullName(), candidate.getEmail());
 
         try {
-            // Prepare template variables
             Map<String, Object> variables = new HashMap<>();
             variables.put("candidateName", candidate.getFullName());
             variables.put("candidateEmail", candidate.getEmail());
@@ -44,7 +35,6 @@ public class CandidateCreationNotificationService {
             variables.put("candidateSkills", candidate.getSkills() != null ? candidate.getSkills() : "Not specified");
             variables.put("candidateId", candidate.getId());
 
-            // Create email request
             EmailRequest emailRequest = EmailRequest.builder()
                     .recipientEmail(candidate.getEmail())
                     .recipientName(candidate.getFullName())
@@ -59,7 +49,6 @@ public class CandidateCreationNotificationService {
 
             logger.debug("[CandidateCreationNotificationService] Sending candidate creation email to: {}", candidate.getEmail());
             
-            // Send email
             EmailNotificationLog log = emailService.sendEmail(emailRequest);
             
             logger.info("[CandidateCreationNotificationService] Candidate creation email queued for: {} ({})", 
@@ -74,13 +63,6 @@ public class CandidateCreationNotificationService {
         }
     }
 
-    // 
-    //   Send a profile update reminder to an existing candidate.
-    //  
-    //  @param candidate The candidate whose profile was updated
-    //  @param updateMessage Details about what was updated
-    //  @return EmailNotificationLog entry
-    //  
     public EmailNotificationLog sendProfileUpdateReminderEmail(Candidate candidate, String updateMessage) {
         logger.info("[CandidateCreationNotificationService] Sending profile update reminder to: {}", candidate.getEmail());
 

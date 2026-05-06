@@ -26,9 +26,7 @@ import talenttrack.shared.dto.PagedResponse;
 import talenttrack.shared.dto.UserRequest;
 import talenttrack.shared.dto.UserResponse;
 
-/**
- * Web Controller for User Management (ADMIN only)
- */
+
 @Controller
 @RequestMapping("/users")
 @PreAuthorize("hasRole('ADMIN')")
@@ -39,10 +37,6 @@ public class UserWebController {
     private final UserService userService;
     private final UserRepository userRepository;
     private final AppRoleRepository roleRepository;
-
-    // ══════════════════════════════════════════════════════════
-    //  USERS - LIST & MANAGE (ADMIN ONLY)
-    // ══════════════════════════════════════════════════════════
 
     @GetMapping
     public String users(Model model, Authentication auth,
@@ -168,10 +162,6 @@ public class UserWebController {
         }
         return "redirect:/users";
     }
-
-   
-    //  SHARED LAYOUT SETUP
-   
 
     private void setupLayout(Model model, Authentication auth, String title, String contentFragment) {
         model.addAttribute("pageTitle", title);

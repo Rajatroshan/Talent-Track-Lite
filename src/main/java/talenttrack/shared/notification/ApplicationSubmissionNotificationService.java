@@ -16,8 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 
- //Service for sending application submission notification emails.
- //Sends confirmation email to candidates when they submit job applications.
+
   
 @Service
 @RequiredArgsConstructor
@@ -29,12 +28,7 @@ public class ApplicationSubmissionNotificationService {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("MMMM dd, yyyy");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("h:mm a");
 
-    /**
-     * Send application submission confirmation email to candidate.
-     *
-     * @param application The submitted application
-     * @return EmailNotificationLog entry
-     */
+  
     public EmailNotificationLog sendApplicationSubmissionEmail(Application application) {
         logger.info("[ApplicationSubmissionNotificationService] Preparing submission email for application: {} - Job: {}, Candidate: {}", 
                 application.getId(), application.getJob().getTitle(), application.getCandidate().getFullName());
@@ -51,7 +45,6 @@ public class ApplicationSubmissionNotificationService {
                     application.getAppliedAt().format(DATE_FORMATTER) : 
                     "Today";
 
-            // Prepare template variables
             Map<String, Object> variables = new HashMap<>();
             variables.put("candidateName", candidateName);
             variables.put("jobTitle", jobTitle);
@@ -61,7 +54,6 @@ public class ApplicationSubmissionNotificationService {
             variables.put("applicationStatus", application.getStatus().toString());
             variables.put("applicationId", application.getId());
 
-            // Create email request
             EmailRequest emailRequest = EmailRequest.builder()
                     .recipientEmail(candidateEmail)
                     .recipientName(candidateName)
@@ -76,7 +68,6 @@ public class ApplicationSubmissionNotificationService {
 
             logger.debug("[ApplicationSubmissionNotificationService] Sending application submission email to: {}", candidateEmail);
             
-            // Send email
             EmailNotificationLog log = emailService.sendEmail(emailRequest);
             
             logger.info("[ApplicationSubmissionNotificationService] Application submission email queued for: {} (Application ID: {})", 
@@ -91,13 +82,7 @@ public class ApplicationSubmissionNotificationService {
         }
     }
 
-    /**
-     * Send application status update email to candidate.
-     *
-     * @param application The application with updated status
-     * @param statusMessage Human-readable message about the status change
-     * @return EmailNotificationLog entry
-     */
+ 
     public EmailNotificationLog sendApplicationStatusUpdateEmail(Application application, String statusMessage) {
         logger.info("[ApplicationSubmissionNotificationService] Sending status update email for application: {}", application.getId());
 
@@ -132,13 +117,7 @@ public class ApplicationSubmissionNotificationService {
         }
     }
 
-    /**
-     * Send application rejection email to candidate.
-     *
-     * @param application The rejected application
-     * @param rejectionReason Optional reason for rejection
-     * @return EmailNotificationLog entry
-     */
+    
     public EmailNotificationLog sendApplicationRejectionEmail(Application application, String rejectionReason) {
         logger.info("[ApplicationSubmissionNotificationService] Sending rejection email for application: {}", application.getId());
 

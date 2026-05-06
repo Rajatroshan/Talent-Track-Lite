@@ -24,7 +24,6 @@ import talenttrack.shared.dto.CandidateRequest;
 import talenttrack.shared.dto.CandidateResponse;
 import talenttrack.shared.dto.PagedResponse;
 
-/* Web Controller for Candidate Management */
 @Controller
 @RequestMapping("/candidates")
 @RequiredArgsConstructor
@@ -34,7 +33,6 @@ public class CandidateWebController {
     private final CandidateService candidateService;
     private final UserRepository userRepository;
 
-    //  CANDIDATES - LIST & MANAGE
 
     @GetMapping
     public String candidates(Model model, Authentication auth,
@@ -140,7 +138,6 @@ public class CandidateWebController {
         return "layouts/main";
     }
  
-    //  SHARED LAYOUT SETUP
     
     private void setupLayout(Model model, Authentication auth, String title, String contentFragment) {
         model.addAttribute("pageTitle", title);

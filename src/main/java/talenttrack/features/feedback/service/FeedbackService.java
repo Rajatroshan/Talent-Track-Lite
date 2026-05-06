@@ -32,8 +32,6 @@ public class FeedbackService {
     public FeedbackResponse create(FeedbackRequest request, Long userId) {
         Interview interview = interviewRepository.findById(request.getInterviewId())
                 .orElseThrow(() -> new ResourceNotFoundException("Interview", "id", request.getInterviewId()));
-
-        // Temporarily accept feedback even for scheduled interviews logic-wise.
         
         if (interview.getStatus() != InterviewStatus.COMPLETED && interview.getStatus() != InterviewStatus.SCHEDULED) {
             throw new IllegalStateException("Feedback can only be given for scheduled or completed interviews");
@@ -50,7 +48,6 @@ public class FeedbackService {
                 .comments(request.getComments())
                 .build();
 
-        // Update application status based on feedback verdict
         talenttrack.features.application.model.Application app = interview.getApplication();
         if (request.getVerdict() == talenttrack.shared.model.enums.FeedbackVerdict.STRONG_YES || 
             request.getVerdict() == talenttrack.shared.model.enums.FeedbackVerdict.YES) {
@@ -61,11 +58,9 @@ public class FeedbackService {
             app.setStatus(talenttrack.shared.model.enums.ApplicationStatus.REJECTED);
             interview.setStatus(InterviewStatus.COMPLETED);
         } else {
-            // For MAYBE verdict, keep application in INTERVIEWING status but mark interview as completed
             interview.setStatus(InterviewStatus.COMPLETED);
         }
 
-        // Save feedback and ensure interview is updated
         Feedback savedFeedback = feedbackRepository.save(feedback);
         interviewRepository.save(interview);
         

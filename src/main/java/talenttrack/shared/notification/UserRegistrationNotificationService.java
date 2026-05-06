@@ -16,8 +16,7 @@ import talenttrack.shared.model.enums.NotificationType;
 import talenttrack.shared.service.EmailService;
 
 
-//  Service for sending user registration notification emails.
-//   Sends welcome email with login credentials to newly registered users.
+
 
 @Service
 @RequiredArgsConstructor
@@ -29,20 +28,13 @@ public class UserRegistrationNotificationService {
     @Value("${app.email.login-url:http://localhost:8081/login}")
     private String loginUrl;
 
-    
-     // Send registration confirmation email to a newly registered user.
-     //Includes login credentials and initial setup instructions.
-    
-     //param user The newly registered user
-     //param plainPassword The plain text password before encoding (only known at registration time)
-     //return EmailNotificationLog entry
-     
+
     public EmailNotificationLog sendRegistrationEmail(User user, String plainPassword) {
         logger.info("[UserRegistrationNotificationService] Preparing registration email for user: {} ({})", 
                 user.getFullName(), user.getEmail());
 
         try {
-            // Prepare template variables
+          
             Map<String, Object> variables = new HashMap<>();
             variables.put("name", user.getFullName());
             variables.put("userId", user.getId());
@@ -51,7 +43,6 @@ public class UserRegistrationNotificationService {
             variables.put("role", user.getRole().getName());
             variables.put("loginUrl", loginUrl);
 
-            // Create email request
             EmailRequest emailRequest = EmailRequest.builder()
                     .recipientEmail(user.getEmail())
                     .recipientName(user.getFullName())
@@ -65,8 +56,7 @@ public class UserRegistrationNotificationService {
                     .build();
 
             logger.debug("[UserRegistrationNotificationService] Sending registration email to: {}", user.getEmail());
-            
-            // Send email
+
             EmailNotificationLog log = emailService.sendEmail(emailRequest);
             
             logger.info("[UserRegistrationNotificationService] Registration email queued for user: {} ({})", 
@@ -81,10 +71,7 @@ public class UserRegistrationNotificationService {
         }
     }
 
-    // Send a welcome email to an admin user with additional admin setup instructions.
-    //   user The newly registered admin user
-    //   plainPassword The plain text password
-    //   EmailNotificationLog entry
+    
     public EmailNotificationLog sendAdminWelcomeEmail(User user, String plainPassword) {
         logger.info("[UserRegistrationNotificationService] Sending admin welcome email to: {}", user.getEmail());
 

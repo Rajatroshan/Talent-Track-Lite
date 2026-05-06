@@ -19,9 +19,5 @@ public class InterviewRequest {
 
     private Integer round;
 
-    
-    // Google Meet link for the interview (optional).
-      //Can be added/updated at the time of scheduling or later.
-     
     private String googleMeetLink;
 }

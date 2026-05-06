@@ -31,9 +31,6 @@ public class SecurityConfig {
     private final JwtAuthenticationEntryPoint authEntryPoint;
     private final CustomAccessDeniedHandler accessDeniedHandler;
 
-    /**
-     * Chain 1: REST API (/api/**) — stateless JWT authentication.
-     */
     @Bean
     @Order(1)
     public SecurityFilterChain apiFilterChain(HttpSecurity http) throws Exception {
@@ -46,31 +43,25 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                     .requestMatchers("/api/auth/**").permitAll()
 
-                    // User management (ADMIN only)
                     .requestMatchers("/api/users/**").hasRole("ADMIN")
 
-                    // Jobs
                     .requestMatchers(HttpMethod.POST, "/api/jobs/**").hasAnyRole("ADMIN", "RECRUITER")
                     .requestMatchers(HttpMethod.PATCH, "/api/jobs/**").hasAnyRole("ADMIN", "RECRUITER")
                     .requestMatchers(HttpMethod.GET, "/api/jobs/**").authenticated()
 
-                    // Candidates
                     .requestMatchers(HttpMethod.POST, "/api/candidates/**").hasAnyRole("ADMIN", "RECRUITER")
                     .requestMatchers(HttpMethod.PUT, "/api/candidates/**").hasAnyRole("ADMIN", "RECRUITER")
                     .requestMatchers(HttpMethod.DELETE, "/api/candidates/**").hasRole("ADMIN")
                     .requestMatchers(HttpMethod.GET, "/api/candidates/**").authenticated()
 
-                    // Applications
                     .requestMatchers(HttpMethod.POST, "/api/applications/**").hasAnyRole("ADMIN", "RECRUITER")
                     .requestMatchers(HttpMethod.PATCH, "/api/applications/**").hasAnyRole("ADMIN", "RECRUITER")
                     .requestMatchers(HttpMethod.GET, "/api/applications/**").authenticated()
 
-                    // Interviews
                     .requestMatchers(HttpMethod.POST, "/api/interviews/**").hasAnyRole("ADMIN", "RECRUITER")
                     .requestMatchers(HttpMethod.PATCH, "/api/interviews/**").hasAnyRole("ADMIN", "RECRUITER", "INTERVIEWER")
                     .requestMatchers(HttpMethod.GET, "/api/interviews/**").authenticated()
 
-                    // Feedback
                     .requestMatchers(HttpMethod.POST, "/api/feedback/**").hasAnyRole("ADMIN", "INTERVIEWER")
                     .requestMatchers(HttpMethod.GET, "/api/feedback/**").authenticated()
 
@@ -86,7 +77,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /*  Chain 2: Web UI — session-based form login for Thymeleaf pages */
     @Bean
     @Order(2)
     public SecurityFilterChain webFilterChain(HttpSecurity http) throws Exception {

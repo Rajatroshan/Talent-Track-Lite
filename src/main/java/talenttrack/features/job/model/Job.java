@@ -41,8 +41,6 @@ public class Job {
     @Builder.Default
     private JobStatus status = JobStatus.OPEN;
 
-    // Relationships
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "posted_by", nullable = false)
     @JsonIgnoreProperties({"postedJobs", "interviews", "feedbacks", "password"})
@@ -51,9 +49,7 @@ public class Job {
     @OneToMany(mappedBy = "job", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     @Builder.Default
-    private List<talenttrack.features.application.model.Application> applications = new ArrayList<>();
-
-    //  Audit Fields 
+    private List<talenttrack.features.application.model.Application> applications = new ArrayList<>(); 
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

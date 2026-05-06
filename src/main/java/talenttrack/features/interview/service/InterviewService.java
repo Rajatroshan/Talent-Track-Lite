@@ -53,7 +53,6 @@ public class InterviewService {
 
         List<Interview> existingInterviewsForCandidate = interviewRepository.findByCandidateId(application.getCandidate().getId());
 
-        // Same candidate + same job is never allowed again, even if an earlier interview was cancelled.
         boolean sameJobAlreadyScheduled = existingInterviewsForCandidate.stream()
             .anyMatch(i -> i.getApplication().getJob().getId().equals(application.getJob().getId()));
         if (sameJobAlreadyScheduled) {
@@ -62,7 +61,6 @@ public class InterviewService {
             throw new IllegalStateException("This candidate already has an interview scheduled for the same job role.");
         }
 
-        // Different jobs are allowed, but the date/time must not clash with another interview for the same candidate.
         boolean sameDateTimeExists = existingInterviewsForCandidate.stream()
             .filter(i -> i.getStatus() != InterviewStatus.CANCELLED)
             .anyMatch(i -> i.getScheduledAt().equals(request.getScheduledAt()));
@@ -87,19 +85,16 @@ public class InterviewService {
             .googleMeetLink(request.getGoogleMeetLink())
             .build();
 
-        // Update application status to INTERVIEWING when interview is scheduled
         application.setStatus(talenttrack.shared.model.enums.ApplicationStatus.INTERVIEWING);
         applicationRepository.save(application);
 
         Interview savedInterview = interviewRepository.save(interview);
 
-        // Send interview scheduled notification emails to candidate and interviewer
         try {
             interviewNotificationService.sendInterviewScheduledEmails(savedInterview);
         } catch (Exception e) {
             logger.error("[InterviewService] Failed to send interview scheduled emails for interview: {} - {}", 
                     savedInterview.getId(), e.getMessage());
-            // Don't fail the interview scheduling if email sending fails
         }
 
         return InterviewResponse.fromEntity(savedInterview);
@@ -166,7 +161,6 @@ public class InterviewService {
             throw new IllegalArgumentException("Interview date and time must be present or future.");
         }
 
-        // Track changed fields for notification
         Map<String, Map<String, String>> changedFields = new HashMap<>();
 
         if (!interview.getScheduledAt().equals(request.getScheduledAt())) {
@@ -196,14 +190,12 @@ public class InterviewService {
 
         Interview updatedInterview = interviewRepository.save(interview);
 
-        // Send interview updated notification emails if there were changes
         if (!changedFields.isEmpty()) {
             try {
                 interviewNotificationService.sendInterviewUpdatedEmails(updatedInterview, changedFields);
             } catch (Exception e) {
                 logger.error("[InterviewService] Failed to send interview updated emails for interview: {} - {}", 
                         updatedInterview.getId(), e.getMessage());
-                // Don't fail the interview update if email sending fails
             }
         }
 
@@ -222,7 +214,6 @@ public class InterviewService {
         Interview interview = interviewRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Interview", "id", id));
 
-        // Preserve interview history and keep duplicate checks effective.
         interview.setStatus(InterviewStatus.CANCELLED);
         interviewRepository.save(interview);
     }
